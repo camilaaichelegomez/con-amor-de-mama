@@ -10,7 +10,8 @@
     "indexar": "node scripts/indexar.mjs",
     "fuentes": "node scripts/fetch-corpus.mjs",
     "indexar-corpus": "node scripts/indexar-corpus.mjs",
-    "subir-supabase": "node scripts/subir-supabase.mjs"
+    "subir-supabase": "node scripts/subir-supabase.mjs",
+    "subir-indice": "node scripts/subir-desde-indice.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
