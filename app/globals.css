@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Paleta Con Amor de Mamá Sur — vibrante, alegre, marca real (turquesa+morado) */
+  --background: #fffcfe;      /* blanco cálido limpio */
+  --foreground: #3a2e45;      /* morado-tinta oscuro (texto) */
+  --cream: #fbf6ff;
+  --beige: #eaf7f7;           /* panel turquesa muy claro */
+  --beige-soft: #f3fbfb;      /* turquesa claro suave */
+  --rosa: #f7b8d4;            /* rosa vivo suave */
+  --rosa-deep: #e8459a;       /* rosa fuerte (botones principales) */
+  --menta: #a6e7e4;           /* turquesa suave */
+  --menta-deep: #0faeb4;      /* turquesa intenso */
+  --tierra: #b98bea;          /* morado suave */
+  --tierra-deep: #7c4de0;     /* morado intenso (acentos/etiquetas) */
+  --amarillo: #ffd23f;        /* amarillo (resaltados) */
+  --muted: #8a7f95;           /* texto secundario */
+  --line: #ece3f5;            /* bordes lila claro */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: var(--cream);
+  --color-beige: var(--beige);
+  --color-beige-soft: var(--beige-soft);
+  --color-rosa: var(--rosa);
+  --color-rosa-deep: var(--rosa-deep);
+  --color-menta: var(--menta);
+  --color-menta-deep: var(--menta-deep);
+  --color-tierra: var(--tierra);
+  --color-tierra-deep: var(--tierra-deep);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-amarillo: var(--amarillo);
+  --font-sans: var(--font-nunito);
+  --font-serif: var(--font-quicksand);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Estilo del contenido de artículos */
+.prose-cadm h2 {
+  font-size: 1.6rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: var(--tierra-deep);
+}
+.prose-cadm h3 {
+  font-size: 1.25rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--foreground);
+}
+.prose-cadm p {
+  margin-bottom: 1rem;
+  line-height: 1.8;
+  color: #4a4138;
+}
+.prose-cadm ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+  margin-bottom: 1rem;
+  line-height: 1.8;
+}
+.prose-cadm li {
+  margin-bottom: 0.4rem;
+}
+.prose-cadm strong {
+  color: var(--rosa-deep);
+}
+.prose-cadm a {
+  color: var(--tierra-deep);
+  text-decoration: underline;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fadeUp 0.6s ease both;
 }

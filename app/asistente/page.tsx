@@ -1,0 +1,261 @@
+"use client";
+
+import { useState, useRef, useEffect, FormEvent } from "react";
+import Link from "next/link";
+import { Send, Heart, BookOpen } from "lucide-react";
+
+interface Fuente {
+  titulo: string;
+  slug: string;
+}
+interface Estudio {
+  titulo: string;
+  url: string;
+  anio: string;
+  revista: string;
+}
+interface Message {
+  role: "user" | "model";
+  content: string;
+  fuentes?: Fuente[];
+  estudios?: Estudio[];
+}
+
+const CHIPS = [
+  "¿Cómo logro que mi bebé duerma seguro?",
+  "Mi bebé tiene cólicos, ¿qué hago?",
+  "¿Desde qué edad sirve el columpio?",
+  "Consejos para la lactancia los primeros días",
+  "¿Qué es la crianza respetuosa?",
+];
+
+const WELCOME =
+  "Hola, soy la asistente de Con Amor de Mamá Sur 🤍 Estoy aquí para acompañarte. Pregúntame lo que necesites sobre el sueño, la lactancia, la crianza o nuestros columpios.";
+
+export default function AsistentePage() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (messages.length === 0 && !loading) return;
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [messages, loading]);
+
+  async function send(text: string) {
+    const question = text.trim();
+    if (!question || loading) return;
+
+    const nuevos: Message[] = [...messages, { role: "user", content: question }];
+    setMessages(nuevos);
+    setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
+    setLoading(true);
+
+    try {
+      // Construir historial en formato Gemini
+      const history = nuevos.slice(0, -1).map((m) => ({
+        role: m.role,
+        parts: [{ text: m.content }],
+      }));
+
+      const res = await fetch("/api/agente", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, history }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || "Error");
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "model",
+          content: data.answer,
+          fuentes: data.fuentes,
+          estudios: data.estudios,
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "model",
+          content:
+            "Uy, tuve un problemita para responder 😣 ¿Puedes intentarlo de nuevo en un momento?",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    send(input);
+  }
+
+  function autoResize() {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 120) + "px";
+  }
+
+  return (
+    <div className="mx-auto flex h-[calc(100vh-65px)] max-w-3xl flex-col px-4">
+      {/* Encabezado */}
+      <div className="flex items-center gap-3 border-b border-line py-4">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rosa/40">
+          <Heart className="text-rosa-deep" size={20} fill="currentColor" />
+        </div>
+        <div>
+          <h1 className="font-serif text-lg font-semibold leading-tight">
+            Asistente de crianza
+          </h1>
+          <p className="text-xs text-muted">
+            Entrenada con nuestros artículos de maternidad
+          </p>
+        </div>
+      </div>
+
+      {/* Mensajes */}
+      <div className="flex-1 space-y-5 overflow-y-auto py-6">
+        {/* Bienvenida */}
+        <div className="flex justify-start">
+          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-beige-soft px-4 py-3 text-[15px] leading-relaxed">
+            {WELCOME}
+          </div>
+        </div>
+
+        {messages.length === 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {CHIPS.map((c) => (
+              <button
+                key={c}
+                onClick={() => send(c)}
+                className="rounded-full border border-line bg-white px-3.5 py-2 text-sm text-foreground/80 transition-colors hover:border-rosa hover:text-rosa-deep"
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {messages.map((m, i) => (
+          <div
+            key={i}
+            className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+          >
+            <div
+              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
+                m.role === "user"
+                  ? "rounded-tr-sm bg-rosa-deep text-white"
+                  : "rounded-tl-sm bg-beige-soft text-foreground"
+              }`}
+            >
+              {m.content}
+              {m.fuentes && m.fuentes.length > 0 && (
+                <div className="mt-3 border-t border-line/70 pt-2.5">
+                  <p className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-tierra-deep">
+                    <BookOpen size={13} /> Basado en:
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Array.from(
+                      new Map(m.fuentes.map((f) => [f.slug, f])).values()
+                    ).map((f) => (
+                      <Link
+                        key={f.slug}
+                        href={`/articulos/${f.slug}`}
+                        className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-tierra-deep ring-1 ring-line hover:bg-cream"
+                      >
+                        {f.titulo}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {m.estudios && m.estudios.length > 0 && (
+                <div className="mt-3 border-t border-line/70 pt-2.5">
+                  <p className="mb-1.5 text-xs font-semibold text-menta-deep">
+                    🔬 Evidencia científica:
+                  </p>
+                  <ul className="space-y-1.5">
+                    {m.estudios.slice(0, 4).map((e) => (
+                      <li key={e.url}>
+                        <a
+                          href={e.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block rounded-lg bg-white px-2.5 py-1.5 text-xs leading-snug text-foreground/80 ring-1 ring-line hover:bg-cream"
+                        >
+                          <span className="font-medium">{e.titulo}</span>
+                          {e.anio && (
+                            <span className="text-muted"> · {e.revista || "estudio"} ({e.anio})</span>
+                          )}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {loading && (
+          <div className="flex justify-start">
+            <div className="rounded-2xl rounded-tl-sm bg-beige-soft px-4 py-3.5">
+              <div className="flex gap-1.5">
+                <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep [animation-delay:-0.3s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep [animation-delay:-0.15s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep" />
+              </div>
+            </div>
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Input */}
+      <form
+        onSubmit={onSubmit}
+        className="border-t border-line py-4"
+      >
+        <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 focus-within:border-rosa">
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              autoResize();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send(input);
+              }
+            }}
+            rows={1}
+            placeholder="Escribe tu pregunta con confianza…"
+            className="max-h-[120px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none placeholder:text-muted"
+          />
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rosa-deep text-white transition-opacity disabled:opacity-40"
+            aria-label="Enviar"
+          >
+            <Send size={18} />
+          </button>
+        </div>
+        <p className="mt-2 text-center text-[11px] text-muted">
+          La asistente acompaña con cariño, pero no reemplaza a tu pediatra o matrona.
+        </p>
+      </form>
+    </div>
+  );
+}

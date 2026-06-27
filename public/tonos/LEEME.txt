@@ -1,0 +1,17 @@
+FOTOS DE LOS TONOS DEL COLUMPIO
+================================
+
+Pon aquí las fotos de cada tono/diseño del columpio.
+
+Recomendado:
+- Formato cuadrado (1:1) y al menos 800x800 px.
+- Nombre simple en minúsculas, sin tildes ni espacios. Ej:
+    menta.jpg
+    rosa.jpg
+    cielo.jpg
+
+Luego, en el archivo components/TonosSection.tsx, en la lista TONOS,
+pon la ruta en "foto". Ejemplo:
+    { nombre: "Menta", foto: "/tonos/menta.jpg", swatch: "..." }
+
+(La carpeta /public se sirve tal cual, por eso la ruta empieza en /tonos/.)
