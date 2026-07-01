@@ -18,7 +18,7 @@ create table if not exists articulos_maternidad (
   autores     text,
   doi         text,
   url         text,
-  embedding   vector(768),              -- dimensión usada por el sitio (gemini-embedding-001 @ 768)
+  embedding   vector(384),              -- dimensión multilingual-e5-small (local, sin API)
   created_at  timestamptz default now()
 );
 
@@ -29,7 +29,7 @@ create index if not exists articulos_maternidad_embedding_hnsw
 
 -- 4) Función de búsqueda: recibe el embedding de la pregunta y devuelve los más cercanos
 create or replace function buscar_maternidad(
-  query_embedding vector(768),
+  query_embedding vector(384),
   match_count     int default 5
 )
 returns table (

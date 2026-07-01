@@ -1,30 +1,76 @@
-/**
- * Galería de tonos / diseños del columpio.
- *
- * 👉 PARA EDITAR: agrega o cambia los elementos de la lista TONOS.
- *    - nombre: el nombre del tono (ej. "Menta", "Estrellas rosa").
- *    - foto:   ruta de la imagen dentro de /public/tonos/ (ej. "/tonos/menta.jpg").
- *              Si la dejas vacía (""), se muestra un color de muestra como placeholder.
- *    - swatch: gradiente/color de muestra mientras no haya foto.
- *    - agotado (opcional): true para marcarlo como "Agotado".
- */
-const WSP = "56937661841"; // WhatsApp de Con Amor de Mamá Sur
+"use client";
+import { useState } from "react";
+
+const WSP = "56937661841";
 
 type Tono = {
   nombre: string;
-  foto: string;
-  swatch: string;
+  foto1: string;
+  foto2: string;
   agotado?: boolean;
 };
 
 const TONOS: Tono[] = [
-  { nombre: "Menta", foto: "", swatch: "linear-gradient(135deg,#a6e7e4,#7fa593)" },
-  { nombre: "Rosa", foto: "", swatch: "linear-gradient(135deg,#f7b8d4,#e8459a)" },
-  { nombre: "Cielo", foto: "", swatch: "linear-gradient(135deg,#bfe0ff,#4da8f0)" },
-  { nombre: "Lila", foto: "", swatch: "linear-gradient(135deg,#d9c2f5,#7c4de0)" },
-  { nombre: "Arena", foto: "", swatch: "linear-gradient(135deg,#f4ede2,#c08552)" },
-  { nombre: "Amarillo", foto: "", swatch: "linear-gradient(135deg,#ffe9a8,#ffd23f)" },
+  { nombre: "Elefantes Mezclilla", foto1: "/tonos/elefantesmezclilla.jpg",  foto2: "/tonos/elefantesmezclilla2.jpg" },
+  { nombre: "Elefantes Rosa",      foto1: "/tonos/elefantesrosado.jpg",     foto2: "/tonos/elefantesrosado2.jpg" },
+  { nombre: "Elefantes Verde",     foto1: "/tonos/elfantesverde.jpg",       foto2: "/tonos/elefantesverde2.jpg" },
+  { nombre: "Estrellas Café",      foto1: "/tonos/estrellascafe.jpg",       foto2: "/tonos/estrellascafe2.jpg" },
+  { nombre: "Estrellas Turquesa",  foto1: "/tonos/estrellasturquesa.jpg",   foto2: "/tonos/estrellasturquesa2.jpg" },
+  { nombre: "Nubes Gris",          foto1: "/tonos/nubes.jpg",               foto2: "/tonos/nubes2.jpg" },
+  { nombre: "Nubes Rosa",          foto1: "/tonos/nubesrosada.jpg",         foto2: "/tonos/nubesrosada2.jpg" },
+  { nombre: "Perritos Azul",       foto1: "/tonos/perritosazul.jpg",        foto2: "/tonos/perritosazul2.jpg" },
+  { nombre: "Perritos Mezclilla",  foto1: "/tonos/perritosmezclilla.jpg",   foto2: "/tonos/perritosmezclilla2.jpg" },
+  { nombre: "Sandía",              foto1: "/tonos/sandia.jpg",              foto2: "/tonos/sandia2.jpg" },
+  { nombre: "Unicornio Rosa",      foto1: "/tonos/unicorniorosado.jpg",     foto2: "/tonos/unicorniorosado2.jpg" },
+  { nombre: "Unicornio Verde",     foto1: "/tonos/unicornioverde.jpg",      foto2: "/tonos/unicornioverde2.jpg" },
 ];
+
+function TonoCard({ t }: { t: Tono }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <div
+      className="group overflow-hidden rounded-3xl border border-line bg-white/70 transition-shadow hover:shadow-lg"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <div className="relative aspect-square overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={t.foto1}
+          alt={`Columpio ${t.nombre}`}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${hover ? "opacity-0" : "opacity-100"}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={t.foto2}
+          alt={`Columpio ${t.nombre} - vista 2`}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${hover ? "opacity-100" : "opacity-0"}`}
+        />
+        {t.agotado && (
+          <span className="absolute left-3 top-3 rounded-full bg-foreground/80 px-3 py-1 text-xs font-semibold text-white">
+            Agotado
+          </span>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+        <span className="font-serif text-lg font-semibold">{t.nombre}</span>
+        {!t.agotado && (
+          <a
+            href={`https://wa.me/${WSP}?text=${encodeURIComponent(
+              `Hola! Me interesa el columpio ${t.nombre} 🤍`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-rosa-deep px-4 py-1.5 text-sm font-semibold text-white transition-transform hover:scale-105"
+          >
+            Lo quiero
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function TonosSection() {
   return (
@@ -33,65 +79,21 @@ export default function TonosSection() {
         <span className="text-sm font-semibold uppercase tracking-wide text-tierra">
           Elige el tuyo
         </span>
-        <h2 className="mt-2 font-serif text-3xl font-bold">Nuestros tonos</h2>
+        <h2 className="mt-2 font-serif text-3xl font-bold">Nuestros diseños</h2>
         <p className="mx-auto mt-3 max-w-xl text-foreground/70">
-          Cada columpio viene en distintos diseños y colores, todos hechos a mano. Elige el
-          que más le va a tu bebé y a tu hogar. 🌈
+          Cada columpio viene en distintos diseños y colores, todos hechos a mano. Pasa el mouse
+          sobre cada uno para ver otro ángulo. 🌈
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
         {TONOS.map((t) => (
-          <div
-            key={t.nombre}
-            className="group overflow-hidden rounded-3xl border border-line bg-white/70 transition-shadow hover:shadow-lg"
-          >
-            <div className="relative aspect-square overflow-hidden">
-              {t.foto ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={t.foto}
-                  alt={`Columpio tono ${t.nombre}`}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div
-                  className="flex h-full w-full items-center justify-center"
-                  style={{ background: t.swatch }}
-                >
-                  <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-foreground/70">
-                    foto próximamente
-                  </span>
-                </div>
-              )}
-              {t.agotado && (
-                <span className="absolute left-3 top-3 rounded-full bg-foreground/80 px-3 py-1 text-xs font-semibold text-white">
-                  Agotado
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-              <span className="font-serif text-lg font-semibold">{t.nombre}</span>
-              {!t.agotado && (
-                <a
-                  href={`https://wa.me/${WSP}?text=${encodeURIComponent(
-                    `Hola! Quiero el columpio en el tono ${t.nombre} 🤍`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-rosa-deep px-4 py-1.5 text-sm font-semibold text-white transition-transform hover:scale-105"
-                >
-                  Lo quiero
-                </a>
-              )}
-            </div>
-          </div>
+          <TonoCard key={t.nombre} t={t} />
         ))}
       </div>
 
       <p className="mt-6 text-center text-sm text-muted">
-        ¿No ves tu color favorito? Escríbenos y te contamos qué tonos hay disponibles.
+        ¿No ves tu diseño favorito? Escríbenos y te contamos qué hay disponible.
       </p>
     </section>
   );

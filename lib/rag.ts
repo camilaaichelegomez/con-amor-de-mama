@@ -1,12 +1,10 @@
 import fs from "fs";
 import path from "path";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { embedConsulta } from "./embed-local";
 
-const EMBED_MODEL = "gemini-embedding-001";
-const DIM = 768;
+const DIM = 384; // multilingual-e5-small
 
-// Cliente Supabase (opcional). Si está configurado, la ciencia se busca ahí
-// (escala a decenas de miles); si no, se usa el índice local.
 let sb: SupabaseClient | null | undefined;
 function supa(): SupabaseClient | null {
   if (sb !== undefined) return sb;
@@ -16,7 +14,6 @@ function supa(): SupabaseClient | null {
   return sb;
 }
 
-// ── Índice de artículos propios (curados) ───────────────────────────────
 interface RegArticulo {
   slug: string;
   titulo: string;
@@ -24,7 +21,6 @@ interface RegArticulo {
   texto: string;
   embedding: number[];
 }
-// ── Índice científico (Europe PMC) ──────────────────────────────────────
 interface RegCiencia {
   id: string;
   titulo: string;
@@ -47,9 +43,7 @@ function cargar<T>(file: string): T[] {
 }
 
 function coseno(a: number[], b: number[]): number {
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
+  let dot = 0, na = 0, nb = 0;
   const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) {
     dot += a[i] * b[i];
@@ -57,34 +51,6 @@ function coseno(a: number[], b: number[]): number {
     nb += b[i] * b[i];
   }
   return dot / (Math.sqrt(na) * Math.sqrt(nb) + 1e-8);
-}
-
-async function embedQuery(
-  pregunta: string,
-  apiKey: string,
-  intento = 0
-): Promise<number[]> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${EMBED_MODEL}:embedContent?key=${apiKey}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: `models/${EMBED_MODEL}`,
-      content: { parts: [{ text: pregunta }] },
-      taskType: "RETRIEVAL_QUERY",
-      outputDimensionality: DIM,
-    }),
-  });
-  if (!res.ok) {
-    // Reintenta ante límite por minuto (429) o errores transitorios del servidor.
-    if ((res.status === 429 || res.status >= 500) && intento < 3) {
-      await new Promise((r) => setTimeout(r, 900 * (intento + 1)));
-      return embedQuery(pregunta, apiKey, intento + 1);
-    }
-    throw new Error(`embedQuery HTTP ${res.status}`);
-  }
-  const data = await res.json();
-  return data.embedding.values;
 }
 
 export interface FuenteArticulo {
@@ -103,25 +69,19 @@ export interface FuenteCiencia {
   texto: string;
   score: number;
 }
-
 export interface Contexto {
   articulos: FuenteArticulo[];
   ciencia: FuenteCiencia[];
 }
 
-/**
- * Recupera los fragmentos más relevantes de los artículos propios y del
- * corpus científico para una pregunta.
- */
 export async function buscarContexto(
   pregunta: string,
-  apiKey: string,
   kArticulos = 3,
   kCiencia = 4
 ): Promise<Contexto> {
   if (!cacheArt) cacheArt = cargar<RegArticulo>("index.json");
 
-  const qv = await embedQuery(pregunta, apiKey);
+  const qv = await embedConsulta(pregunta);
 
   const articulos: FuenteArticulo[] = cacheArt
     .map((r) => ({
@@ -137,21 +97,13 @@ export async function buscarContexto(
   let ciencia: FuenteCiencia[];
   const cliente = supa();
   if (cliente) {
-    // Búsqueda en Supabase (pgvector) — escala a decenas de miles.
     const { data, error } = await cliente.rpc("buscar_maternidad", {
       query_embedding: qv,
       match_count: kCiencia,
     });
     if (error) throw new Error(`Supabase rpc: ${error.message}`);
     ciencia = (data || []).map(
-      (r: {
-        titulo: string;
-        url: string;
-        anio: string;
-        revista: string;
-        abstract: string;
-        similarity: number;
-      }) => ({
+      (r: { titulo: string; url: string; anio: string; revista: string; abstract: string; similarity: number }) => ({
         tipo: "ciencia" as const,
         titulo: r.titulo,
         url: r.url,
@@ -162,7 +114,6 @@ export async function buscarContexto(
       })
     );
   } else {
-    // Respaldo: índice local.
     if (!cacheSci) cacheSci = cargar<RegCiencia>("index-cientifico.json");
     ciencia = cacheSci
       .map((r) => ({

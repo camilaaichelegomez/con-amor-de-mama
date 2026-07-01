@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 1) Recuperar contexto relevante (RAG): artículos propios + ciencia
-    const { articulos, ciencia } = await buscarContexto(question, apiKey, 3, 4);
+    const { articulos, ciencia } = await buscarContexto(question, 3, 4);
 
     const artRelevantes = articulos.filter((f) => f.score > 0.55);
     const sciRelevantes = ciencia.filter((f) => f.score > 0.6);
