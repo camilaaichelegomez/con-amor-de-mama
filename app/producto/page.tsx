@@ -62,19 +62,26 @@ export default function ProductoPage() {
       {/* ── Top: imagen + compra ── */}
       <div className="grid gap-10 md:grid-cols-2">
         <div>
-          <div className="flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br from-menta/30 via-rosa/15 to-tierra/20 ring-1 ring-line">
-            <div className="text-center">
-              <div className="text-8xl">🌈</div>
-              <p className="mt-3 font-serif italic text-muted">Agrega aquí la foto de tu columpio</p>
-            </div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/fotos/IMG_20240724_102350_802.jpg"
+            alt="Columpio ergonómico Con Amor de Mamá Sur"
+            className="aspect-square w-full rounded-3xl object-cover ring-1 ring-line"
+          />
           <div className="mt-4 grid grid-cols-4 gap-3">
-            {["🧠", "😌", "👶", "⭐"].map((e, i) => (
-              <div
-                key={i}
-                className="flex aspect-square items-center justify-center rounded-2xl bg-beige-soft text-2xl ring-1 ring-line"
-              >
-                {e}
+            {[
+              "/fotos/IMG_20240724_102350_840.jpg",
+              "/fotos/IMG_20240724_102350_897.jpg",
+              "/fotos/IMG_20240724_102350_696.jpg",
+              "/fotos/IMG_20240724_102350_802.jpg",
+            ].map((src, i) => (
+              <div key={i} className="overflow-hidden rounded-2xl ring-1 ring-line">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt={`Vista ${i + 1} del columpio`}
+                  className="aspect-square w-full object-cover"
+                />
               </div>
             ))}
           </div>

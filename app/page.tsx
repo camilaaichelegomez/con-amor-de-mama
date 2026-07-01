@@ -56,14 +56,12 @@ export default function Home() {
           {/* Tarjeta producto */}
           <div className="animate-fade-up [animation-delay:120ms]">
             <div className="relative mx-auto max-w-sm rounded-[2rem] bg-white p-3 shadow-xl ring-1 ring-line">
-              <div className="flex aspect-[4/5] items-center justify-center rounded-[1.6rem] bg-gradient-to-br from-beige via-rosa/20 to-menta/25">
-                <div className="text-center">
-                  <div className="text-7xl">🍼</div>
-                  <p className="mt-3 font-serif text-sm italic text-muted">
-                    foto del columpio aquí
-                  </p>
-                </div>
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/fotos/IMG_20240724_102350_696.jpg"
+                alt="Bebé disfrutando el columpio ergonómico"
+                className="aspect-[4/5] w-full rounded-[1.6rem] object-cover"
+              />
               <div className="flex items-center justify-between px-3 py-4">
                 <div>
                   <p className="font-serif text-lg font-semibold">Columpio Ergonómico</p>
