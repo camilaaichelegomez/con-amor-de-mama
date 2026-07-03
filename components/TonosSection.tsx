@@ -29,7 +29,7 @@ function TonoCard({ t }: { t: Tono }) {
   const [hover, setHover] = useState(false);
   return (
     <div
-      className="group overflow-hidden rounded-3xl border border-line bg-white/70 transition-shadow hover:shadow-lg"
+      className="group overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
@@ -43,26 +43,26 @@ function TonoCard({ t }: { t: Tono }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={t.foto2}
-          alt={`Columpio ${t.nombre} - vista 2`}
+          alt={`Columpio ${t.nombre} — vista 2`}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${hover ? "opacity-100" : "opacity-0"}`}
         />
         {t.agotado && (
-          <span className="absolute left-3 top-3 rounded-full bg-foreground/80 px-3 py-1 text-xs font-semibold text-white">
+          <span className="absolute left-3 top-3 rounded bg-foreground/80 px-2.5 py-1 text-xs font-semibold text-white">
             Agotado
           </span>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-        <span className="font-serif text-lg font-semibold">{t.nombre}</span>
+      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
+        <span className="text-sm font-semibold">{t.nombre}</span>
         {!t.agotado && (
           <a
             href={`https://wa.me/${WSP}?text=${encodeURIComponent(
-              `Hola! Me interesa el columpio ${t.nombre} 🤍`
+              `Hola, me interesa el columpio ${t.nombre}`
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-rosa-deep px-4 py-1.5 text-sm font-semibold text-white transition-transform hover:scale-105"
+            className="rounded-md bg-rosa-deep px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
           >
             Lo quiero
           </a>
@@ -75,24 +75,24 @@ function TonoCard({ t }: { t: Tono }) {
 export default function TonosSection() {
   return (
     <section id="tonos" className="mt-20">
-      <div className="text-center">
-        <span className="text-sm font-semibold uppercase tracking-wide text-tierra">
+      <div className="border-t border-line pt-12">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted">
           Elige el tuyo
         </span>
         <h2 className="mt-2 font-serif text-3xl font-bold">Nuestros diseños</h2>
-        <p className="mx-auto mt-3 max-w-xl text-foreground/70">
-          Cada columpio viene en distintos diseños y colores, todos hechos a mano. Pasa el mouse
-          sobre cada uno para ver otro ángulo. 🌈
+        <p className="mt-3 max-w-lg text-foreground/70">
+          Cada columpio viene en distintos diseños, todos cosidos a mano.
+          Pasa el cursor sobre cada uno para ver otro ángulo.
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {TONOS.map((t) => (
           <TonoCard key={t.nombre} t={t} />
         ))}
       </div>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-5 text-sm text-muted">
         ¿No ves tu diseño favorito? Escríbenos y te contamos qué hay disponible.
       </p>
     </section>

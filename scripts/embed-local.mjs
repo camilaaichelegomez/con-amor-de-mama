@@ -13,8 +13,8 @@ let _pipe = null;
 
 async function getPipe() {
   if (!_pipe) {
-    console.log("  [embed] cargando modelo local (primera vez: ~85 MB)...");
-    _pipe = await pipeline("feature-extraction", MODEL, { dtype: "fp32" });
+    console.log("  [embed] cargando modelo local (primera vez: ~22 MB)...");
+    _pipe = await pipeline("feature-extraction", MODEL, { dtype: "q8" });
     console.log("  [embed] modelo listo.");
   }
   return _pipe;

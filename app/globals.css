@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta Con Amor de Mamá Sur — vibrante, alegre, marca real (turquesa+morado) */
-  --background: #fffcfe;      /* blanco cálido limpio */
-  --foreground: #3a2e45;      /* morado-tinta oscuro (texto) */
-  --cream: #fbf6ff;
-  --beige: #eaf7f7;           /* panel turquesa muy claro */
-  --beige-soft: #f3fbfb;      /* turquesa claro suave */
-  --rosa: #f7b8d4;            /* rosa vivo suave */
-  --rosa-deep: #e8459a;       /* rosa fuerte (botones principales) */
-  --menta: #a6e7e4;           /* turquesa suave */
-  --menta-deep: #0faeb4;      /* turquesa intenso */
-  --tierra: #b98bea;          /* morado suave */
-  --tierra-deep: #7c4de0;     /* morado intenso (acentos/etiquetas) */
-  --amarillo: #ffd23f;        /* amarillo (resaltados) */
-  --muted: #8a7f95;           /* texto secundario */
-  --line: #ece3f5;            /* bordes lila claro */
+  /* Paleta Con Amor de Mamá Sur — artesanal, cálida, atemporal */
+  --background: #FAF6F0;      /* crema cálida — fondo base */
+  --foreground: #2A1F14;      /* café oscuro — texto principal */
+  --cream: #F4EDE2;           /* lino — fondos de sección */
+  --beige: #EFEAE3;           /* beige medio */
+  --beige-soft: #F4EDE2;      /* lino suave */
+  --rosa: #EDD5CC;            /* terracota muy suave — chips, badges */
+  --rosa-deep: #B5533C;       /* terracota — CTA principal */
+  --menta: #C8D4BE;           /* verde salvia suave */
+  --menta-deep: #6B7A5B;      /* verde salvia — acentos secundarios */
+  --tierra: #C4A882;          /* tan cálido — labels */
+  --tierra-deep: #8B6B55;     /* marrón cálido — acentos */
+  --amarillo: #D4A843;        /* ocre */
+  --muted: #8B7B6B;           /* taupe — texto secundario */
+  --line: #E8DDD0;            /* arena — bordes */
 }
 
 @theme inline {
@@ -33,24 +33,26 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-amarillo: var(--amarillo);
-  --font-sans: var(--font-nunito);
-  --font-serif: var(--font-quicksand);
+  --font-sans: var(--font-source-sans);
+  --font-serif: var(--font-fraunces);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-family: var(--font-source-sans), 'Helvetica Neue', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-quicksand), system-ui, sans-serif;
+  font-family: var(--font-fraunces), Georgia, 'Times New Roman', serif;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-/* Estilo del contenido de artículos */
 .prose-cadm h2 {
   font-size: 1.6rem;
   margin-top: 2rem;
@@ -66,7 +68,7 @@ h1, h2, h3, h4 {
 .prose-cadm p {
   margin-bottom: 1rem;
   line-height: 1.8;
-  color: #4a4138;
+  color: #4a3a2a;
 }
 .prose-cadm ul {
   list-style: disc;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart, Leaf, ShieldCheck, Sparkles, ArrowRight, MessageCircleHeart } from "lucide-react";
+import { ArrowRight, MessageCircleHeart } from "lucide-react";
 import { getArticulos } from "@/lib/articulos";
 
 export default function Home() {
@@ -7,179 +7,220 @@ export default function Home() {
 
   return (
     <div>
-      {/* ───────── HERO ───────── */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-beige-soft via-cream to-cream" />
-        <div className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-rosa/25 blur-3xl" />
-        <div className="absolute -left-20 top-40 -z-10 h-64 w-64 rounded-full bg-menta/25 blur-3xl" />
+      {/* ── HERO ── */}
+      <section className="bg-cream">
+        <div className="mx-auto max-w-6xl px-5 py-14 md:py-20">
+          <div className="grid items-center gap-8 md:grid-cols-[1fr_420px] lg:grid-cols-[1fr_480px]">
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:grid-cols-2 md:py-24">
-          <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-tierra-deep ring-1 ring-line">
-              <Sparkles size={14} /> Hecho a mano en el sur de Chile
-            </span>
-            <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.1] text-foreground md:text-6xl">
-              Descanso suave para tu bebé,{" "}
-              <span className="italic text-rosa-deep">tranquilidad</span> para ti.
-            </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-foreground/75">
-              Columpios ergonómicos artesanales que acompañan el sueño y la calma de tu
-              bebé. Diseñados con respeto por su cuerpecito y por el vínculo contigo.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/producto"
-                className="inline-flex items-center gap-2 rounded-full bg-rosa-deep px-7 py-3.5 font-semibold text-white shadow-sm transition-transform hover:scale-105"
-              >
-                Conocer el columpio <ArrowRight size={18} />
-              </Link>
-              <Link
-                href="/asistente"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-foreground ring-1 ring-line transition-colors hover:bg-beige-soft"
-              >
-                <MessageCircleHeart size={18} className="text-menta-deep" /> Preguntar a la asistente
-              </Link>
+            <div>
+              <span className="inline-block rounded bg-rosa px-3 py-1 text-xs font-semibold uppercase tracking-widest text-rosa-deep">
+                Hecho a mano en La Unión, sur de Chile
+              </span>
+
+              <h1 className="mt-5 font-serif text-5xl font-bold leading-[1.08] text-foreground md:text-6xl lg:text-7xl">
+                El columpio que<br />
+                <span className="italic text-rosa-deep">tu bebé va a amar.</span>
+              </h1>
+
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-foreground/70">
+                Columpios ergonómicos cosidos a mano, pieza por pieza. Sin base rígida,
+                pensados para el cuerpecito de tu bebé y para la calma de toda la familia.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="https://wa.me/56937661841?text=Hola!%20Quiero%20info%20del%20columpio%20ergon%C3%B3mico"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-md bg-rosa-deep px-7 py-3.5 font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  Pedir por WhatsApp
+                </a>
+                <Link
+                  href="/producto"
+                  className="inline-flex items-center gap-2 rounded-md border border-line bg-background px-7 py-3.5 font-semibold text-foreground transition-colors hover:border-tierra"
+                >
+                  Ver el columpio <ArrowRight size={16} />
+                </Link>
+              </div>
+
+              <p className="mt-6 text-sm text-muted">
+                Más de{" "}
+                <a
+                  href="https://instagram.com/conamordemama_sur"
+                  className="font-semibold text-tierra-deep underline underline-offset-2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  15.000 mamás nos siguen
+                </a>{" "}
+                en Instagram · Envío GRATIS a todo Chile
+              </p>
             </div>
-            <p className="mt-5 text-sm text-muted">
-              +15.000 mamás nos siguen en{" "}
-              <a
-                href="https://instagram.com/conamordemama_sur"
-                className="font-semibold text-tierra-deep underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                @conamordemama_sur
-              </a>
-            </p>
-          </div>
 
-          {/* Tarjeta producto */}
-          <div className="animate-fade-up [animation-delay:120ms]">
-            <div className="relative mx-auto max-w-sm rounded-[2rem] bg-white p-3 shadow-xl ring-1 ring-line">
+            <div className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/fotos/IMG_20240724_102350_696.jpg"
-                alt="Bebé disfrutando el columpio ergonómico"
-                className="aspect-[4/5] w-full rounded-[1.6rem] object-cover"
+                alt="Bebé disfrutando el columpio ergonómico Con Amor de Mamá Sur"
+                className="h-[480px] w-full rounded-2xl object-cover md:h-[540px]"
               />
-              <div className="flex items-center justify-between px-3 py-4">
-                <div>
-                  <p className="font-serif text-lg font-semibold">Columpio Ergonómico</p>
-                  <p className="text-sm text-muted">Desde 6 meses · hasta 25 kg</p>
-                </div>
-                <span className="rounded-full bg-menta/40 px-3 py-1 text-sm font-semibold text-menta-deep">
-                  ★ 4.9
-                </span>
+              <div className="absolute -bottom-4 -left-4 rounded-xl border border-line bg-background px-5 py-3 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Precio</p>
+                <p className="font-serif text-2xl font-bold text-rosa-deep">$36.990</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ───────── BENEFICIOS ───────── */}
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <div className="grid gap-6 sm:grid-cols-3">
+      {/* ── SELLOS ── */}
+      <section className="border-y border-line bg-background">
+        <div className="mx-auto max-w-6xl px-5 py-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-sm font-semibold text-muted">
+            <span>🧵 Cosido a mano</span>
+            <span className="hidden text-line sm:block">·</span>
+            <span>Desde los 6 meses hasta 25 kg</span>
+            <span className="hidden text-line sm:block">·</span>
+            <span>🚚 Envío GRATIS a todo Chile</span>
+            <span className="hidden text-line sm:block">·</span>
+            <span>12 diseños disponibles</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FOTOS REALES ── */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="mb-8">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+            Fotos reales
+          </span>
+          <h2 className="mt-2 font-serif text-3xl font-bold">Lo que ven las mamás</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
-            {
-              icon: <ShieldCheck className="text-menta-deep" />,
-              title: "Ergonómico y seguro",
-              text: "Sujeción suave que respeta la postura natural de la columna del bebé.",
-            },
-            {
-              icon: <Leaf className="text-tierra-deep" />,
-              title: "Materiales naturales",
-              text: "Telas de algodón y fibras nobles, sin químicos agresivos.",
-            },
-            {
-              icon: <Heart className="text-rosa-deep" />,
-              title: "Hecho con amor",
-              text: "Cada columpio se cose a mano, pieza por pieza, en el sur de Chile.",
-            },
-          ].map((b) => (
-            <div
-              key={b.title}
-              className="rounded-2xl border border-line bg-white/60 p-6 transition-shadow hover:shadow-md"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-beige-soft">
-                {b.icon}
-              </div>
-              <h3 className="mt-4 text-lg font-semibold">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-foreground/70">{b.text}</p>
+            { src: "/fotos/IMG_20240724_102350_840.jpg", alt: "Bebé en columpio 1" },
+            { src: "/fotos/IMG_20240724_102350_897.jpg", alt: "Bebé en columpio 2" },
+            { src: "/fotos/IMG_20240724_102350_696.jpg", alt: "Bebé en columpio 3" },
+            { src: "/fotos/IMG_20240724_102350_802.jpg", alt: "Bebé en columpio 4" },
+          ].map((f, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={i}
+              src={f.src}
+              alt={f.alt}
+              className={`w-full rounded-xl object-cover ${i === 0 || i === 3 ? "aspect-[3/4]" : "aspect-square"}`}
+            />
+          ))}
+        </div>
+        <div className="mt-8">
+          <Link
+            href="/producto"
+            className="inline-flex items-center gap-2 font-semibold text-rosa-deep transition-all hover:gap-3"
+          >
+            Ver todos los diseños <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+
+      {/* ── HISTORIA ── */}
+      <section className="bg-cream py-16">
+        <div className="mx-auto max-w-5xl px-5">
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/fotos/IMG_20240724_102350_802.jpg"
+              alt="Columpio ergonómico hecho a mano"
+              className="h-72 w-full rounded-2xl object-cover md:h-96"
+            />
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+                Nuestra historia
+              </span>
+              <h2 className="mt-3 font-serif text-3xl font-bold leading-snug md:text-4xl">
+                Hecho con las manos,<br />
+                <span className="italic">pensado con el corazón.</span>
+              </h2>
+              <p className="mt-4 leading-relaxed text-foreground/70">
+                Cada columpio lo coso yo misma, aquí en La Unión. Empecé haciéndolos para mi propia
+                hija y vi cómo la calma del balanceo la transformaba. Hoy los hago para miles de bebés
+                en todo Chile, con el mismo cuidado de siempre.
+              </p>
+              <p className="mt-3 leading-relaxed text-foreground/70">
+                Sin base rígida, completamente acolchado, en 12 diseños — para que tu bebé se meza
+                seguro y tú puedas respirar tranquila.
+              </p>
+              <Link
+                href="/producto"
+                className="mt-6 inline-flex items-center gap-2 rounded-md bg-foreground px-6 py-3 font-semibold text-white transition-opacity hover:opacity-80"
+              >
+                Conocer el columpio <ArrowRight size={16} />
+              </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── ARTÍCULOS ── */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+              Para acompañarte
+            </span>
+            <h2 className="mt-2 font-serif text-3xl font-bold md:text-4xl">
+              Artículos de crianza
+            </h2>
+          </div>
+          <Link
+            href="/articulos"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-rosa-deep transition-all hover:gap-3"
+          >
+            Ver todos <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {articulos.map((a) => (
+            <Link
+              key={a.slug}
+              href={`/articulos/${a.slug}`}
+              className="group flex flex-col overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra"
+            >
+              <div className="h-1 w-full" style={{ background: a.color }} />
+              <div className="flex flex-1 flex-col p-5">
+                <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+                  {a.categoria}
+                </span>
+                <h3 className="mt-2 font-serif text-lg font-bold leading-snug group-hover:text-rosa-deep">
+                  {a.titulo}
+                </h3>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/60">
+                  {a.resumen}
+                </p>
+                <span className="mt-4 text-sm font-semibold text-rosa-deep">
+                  Leer →
+                </span>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* ───────── EDUCATIVO ───────── */}
-      <section className="bg-beige-soft py-16">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <span className="text-sm font-semibold uppercase tracking-wide text-tierra">
-                Más que una tienda
-              </span>
-              <h2 className="mt-2 font-serif text-3xl font-semibold md:text-4xl">
-                Acompañamos tu maternidad
-              </h2>
-              <p className="mt-3 max-w-xl text-foreground/75">
-                Artículos sobre sueño, lactancia, crianza respetuosa y desarrollo del bebé.
-                Y si tienes una duda puntual, nuestra asistente la responde por ti.
-              </p>
-            </div>
-            <Link
-              href="/articulos"
-              className="inline-flex items-center gap-2 font-semibold text-rosa-deep transition-all hover:gap-3"
-            >
-              Ver todos los artículos <ArrowRight size={18} />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {articulos.map((a) => (
-              <Link
-                key={a.slug}
-                href={`/articulos/${a.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lg"
-              >
-                <div
-                  className="flex h-36 items-center justify-center text-5xl"
-                  style={{ background: a.color }}
-                >
-                  {a.emoji}
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-tierra">
-                    {a.categoria}
-                  </span>
-                  <h3 className="mt-2 font-serif text-lg font-semibold leading-snug group-hover:text-rosa-deep">
-                    {a.titulo}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-foreground/70">{a.resumen}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-rosa-deep">
-                    Leer <ArrowRight size={15} />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── CTA ASISTENTE ───────── */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rosa/30 via-cream to-menta/30 p-8 text-center md:p-14">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/40 blur-2xl" />
-          <MessageCircleHeart className="mx-auto text-rosa-deep" size={36} />
-          <h2 className="mt-4 font-serif text-3xl font-semibold md:text-4xl">
+      {/* ── CTA ASISTENTE ── */}
+      <section className="bg-foreground py-16 text-white">
+        <div className="mx-auto max-w-3xl px-5 text-center">
+          <MessageCircleHeart className="mx-auto text-rosa" size={30} />
+          <h2 className="mt-4 font-serif text-3xl font-bold md:text-4xl">
             ¿Tienes una duda de crianza?
           </h2>
-          <p className="mx-auto mt-3 max-w-lg text-foreground/75">
-            Nuestra asistente está entrenada con artículos de maternidad y crianza para
-            responderte con cariño, cuando lo necesites.
+          <p className="mx-auto mt-3 max-w-lg text-white/70">
+            Nuestra asistente está entrenada con más de 2.000 estudios científicos de maternidad
+            y crianza para responderte con cariño, cuando lo necesites.
           </p>
           <Link
             href="/asistente"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 font-semibold text-white transition-transform hover:scale-105"
+            className="mt-7 inline-flex items-center gap-2 rounded-md bg-rosa-deep px-8 py-4 font-bold text-white transition-opacity hover:opacity-90"
           >
             Hablar con la asistente <ArrowRight size={18} />
           </Link>

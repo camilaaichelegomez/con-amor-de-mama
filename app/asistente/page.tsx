@@ -30,7 +30,7 @@ const CHIPS = [
 ];
 
 const WELCOME =
-  "Hola, soy la asistente de Con Amor de Mamá Sur 🤍 Estoy aquí para acompañarte. Pregúntame lo que necesites sobre el sueño, la lactancia, la crianza o nuestros columpios.";
+  "Hola, soy la asistente de Con Amor de Mamá Sur. Estoy aquí para acompañarte. Pregúntame lo que necesites sobre el sueño, la lactancia, la crianza o nuestros columpios.";
 
 export default function AsistentePage() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -55,7 +55,6 @@ export default function AsistentePage() {
     setLoading(true);
 
     try {
-      // Construir historial en formato Gemini
       const history = nuevos.slice(0, -1).map((m) => ({
         role: m.role,
         parts: [{ text: m.content }],
@@ -85,7 +84,7 @@ export default function AsistentePage() {
         {
           role: "model",
           content:
-            "Uy, tuve un problemita para responder 😣 ¿Puedes intentarlo de nuevo en un momento?",
+            "Uy, tuve un problemita para responder. ¿Puedes intentarlo de nuevo en un momento?",
         },
       ]);
     } finally {
@@ -107,13 +106,12 @@ export default function AsistentePage() {
 
   return (
     <div className="mx-auto flex h-[calc(100vh-65px)] max-w-3xl flex-col px-4">
-      {/* Encabezado */}
       <div className="flex items-center gap-3 border-b border-line py-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rosa/40">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rosa/50">
           <Heart className="text-rosa-deep" size={20} fill="currentColor" />
         </div>
         <div>
-          <h1 className="font-serif text-lg font-semibold leading-tight">
+          <h1 className="font-serif text-lg font-bold leading-tight">
             Asistente de crianza
           </h1>
           <p className="text-xs text-muted">
@@ -122,11 +120,9 @@ export default function AsistentePage() {
         </div>
       </div>
 
-      {/* Mensajes */}
       <div className="flex-1 space-y-5 overflow-y-auto py-6">
-        {/* Bienvenida */}
         <div className="flex justify-start">
-          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-beige-soft px-4 py-3 text-[15px] leading-relaxed">
+          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-cream px-4 py-3 text-[15px] leading-relaxed">
             {WELCOME}
           </div>
         </div>
@@ -137,7 +133,7 @@ export default function AsistentePage() {
               <button
                 key={c}
                 onClick={() => send(c)}
-                className="rounded-full border border-line bg-white px-3.5 py-2 text-sm text-foreground/80 transition-colors hover:border-rosa hover:text-rosa-deep"
+                className="rounded-lg border border-line bg-background px-3.5 py-2 text-sm text-foreground/80 transition-colors hover:border-tierra hover:text-rosa-deep"
               >
                 {c}
               </button>
@@ -154,7 +150,7 @@ export default function AsistentePage() {
               className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
                 m.role === "user"
                   ? "rounded-tr-sm bg-rosa-deep text-white"
-                  : "rounded-tl-sm bg-beige-soft text-foreground"
+                  : "rounded-tl-sm bg-cream text-foreground"
               }`}
             >
               {m.content}
@@ -170,7 +166,7 @@ export default function AsistentePage() {
                       <Link
                         key={f.slug}
                         href={`/articulos/${f.slug}`}
-                        className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-tierra-deep ring-1 ring-line hover:bg-cream"
+                        className="rounded-md bg-background px-2.5 py-1 text-xs font-medium text-tierra-deep ring-1 ring-line hover:bg-cream"
                       >
                         {f.titulo}
                       </Link>
@@ -181,7 +177,7 @@ export default function AsistentePage() {
               {m.estudios && m.estudios.length > 0 && (
                 <div className="mt-3 border-t border-line/70 pt-2.5">
                   <p className="mb-1.5 text-xs font-semibold text-menta-deep">
-                    🔬 Evidencia científica:
+                    Evidencia científica:
                   </p>
                   <ul className="space-y-1.5">
                     {m.estudios.slice(0, 4).map((e) => (
@@ -190,7 +186,7 @@ export default function AsistentePage() {
                           href={e.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block rounded-lg bg-white px-2.5 py-1.5 text-xs leading-snug text-foreground/80 ring-1 ring-line hover:bg-cream"
+                          className="block rounded-lg bg-background px-2.5 py-1.5 text-xs leading-snug text-foreground/80 ring-1 ring-line hover:bg-cream"
                         >
                           <span className="font-medium">{e.titulo}</span>
                           {e.anio && (
@@ -208,7 +204,7 @@ export default function AsistentePage() {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-tl-sm bg-beige-soft px-4 py-3.5">
+            <div className="rounded-2xl rounded-tl-sm bg-cream px-4 py-3.5">
               <div className="flex gap-1.5">
                 <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep [animation-delay:-0.3s]" />
                 <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep [animation-delay:-0.15s]" />
@@ -220,12 +216,8 @@ export default function AsistentePage() {
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
-      <form
-        onSubmit={onSubmit}
-        className="border-t border-line py-4"
-      >
-        <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 focus-within:border-rosa">
+      <form onSubmit={onSubmit} className="border-t border-line py-4">
+        <div className="flex items-end gap-2 rounded-xl border border-line bg-background p-2 focus-within:border-tierra">
           <textarea
             ref={textareaRef}
             value={input}
@@ -246,7 +238,7 @@ export default function AsistentePage() {
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rosa-deep text-white transition-opacity disabled:opacity-40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rosa-deep text-white transition-opacity disabled:opacity-40"
             aria-label="Enviar"
           >
             <Send size={18} />

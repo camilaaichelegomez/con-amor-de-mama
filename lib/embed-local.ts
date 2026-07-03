@@ -20,7 +20,7 @@ let _pipe: any = null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getPipe(): Promise<any> {
   if (!_pipe) {
-    _pipe = await pipeline("feature-extraction", MODEL, { dtype: "fp32" });
+    _pipe = await pipeline("feature-extraction", MODEL, { dtype: "q8" });
   }
   return _pipe;
 }
