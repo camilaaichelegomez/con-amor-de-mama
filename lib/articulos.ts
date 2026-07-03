@@ -20,6 +20,8 @@ export interface ArticuloMeta {
   emoji: string;
   color: string;
   fecha: string;
+  fechaLegible: string;
+  lecturaMin: number;
   imagen: string;
 }
 
@@ -34,10 +36,31 @@ function hashSlug(slug: string): number {
   return h;
 }
 
+const MESES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+function formatearFecha(fecha: string): string {
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+  if (!anio || !mes || !dia) return "";
+  return `${dia} de ${MESES[mes - 1]}, ${anio}`;
+}
+
+function minutosLectura(texto: string): number {
+  const palabras = texto.trim().split(/\s+/).length;
+  return Math.max(1, Math.round(palabras / 200));
+}
+
 function leerArchivo(file: string): Articulo {
   const raw = fs.readFileSync(path.join(ARTICULOS_DIR, file), "utf-8");
   const { data, content } = matter(raw);
   const slug = data.slug ?? file.replace(/\.md$/, "");
+  // YAML parsea fechas sin comillas como Date
+  const fecha =
+    data.fecha instanceof Date
+      ? data.fecha.toISOString().slice(0, 10)
+      : (data.fecha ?? "");
   return {
     slug,
     titulo: data.titulo ?? "Sin título",
@@ -45,7 +68,9 @@ function leerArchivo(file: string): Articulo {
     resumen: data.resumen ?? "",
     emoji: data.emoji ?? "🤍",
     color: data.color ?? "linear-gradient(135deg,#efe6d9,#d9a7a0)",
-    fecha: data.fecha ?? "",
+    fecha,
+    fechaLegible: formatearFecha(fecha),
+    lecturaMin: minutosLectura(content),
     imagen: FOTOS[hashSlug(slug) % FOTOS.length],
     contenido: content,
     html: marked.parse(content, { async: false }) as string,

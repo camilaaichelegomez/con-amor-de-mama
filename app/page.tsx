@@ -195,7 +195,7 @@ export default function Home() {
               />
               <div className="flex flex-1 flex-col p-6">
                 <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-                  {destacado.categoria}
+                  {destacado.categoria} · {destacado.lecturaMin} min de lectura
                 </span>
                 <h3 className="mt-2 font-serif text-2xl font-bold leading-snug group-hover:text-rosa-deep">
                   {destacado.titulo}
