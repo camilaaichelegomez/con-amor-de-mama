@@ -5,6 +5,13 @@ import { marked } from "marked";
 
 const ARTICULOS_DIR = path.join(process.cwd(), "content", "articulos");
 
+const FOTOS = [
+  "/fotos/IMG_20240724_102350_696.jpg",
+  "/fotos/IMG_20240724_102350_840.jpg",
+  "/fotos/IMG_20240724_102350_897.jpg",
+  "/fotos/IMG_20240724_102350_802.jpg",
+];
+
 export interface ArticuloMeta {
   slug: string;
   titulo: string;
@@ -13,6 +20,7 @@ export interface ArticuloMeta {
   emoji: string;
   color: string;
   fecha: string;
+  imagen: string;
 }
 
 export interface Articulo extends ArticuloMeta {
@@ -20,17 +28,25 @@ export interface Articulo extends ArticuloMeta {
   html: string;      // markdown renderizado
 }
 
+function hashSlug(slug: string): number {
+  let h = 0;
+  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  return h;
+}
+
 function leerArchivo(file: string): Articulo {
   const raw = fs.readFileSync(path.join(ARTICULOS_DIR, file), "utf-8");
   const { data, content } = matter(raw);
+  const slug = data.slug ?? file.replace(/\.md$/, "");
   return {
-    slug: data.slug ?? file.replace(/\.md$/, ""),
+    slug,
     titulo: data.titulo ?? "Sin título",
     categoria: data.categoria ?? "Crianza",
     resumen: data.resumen ?? "",
     emoji: data.emoji ?? "🤍",
     color: data.color ?? "linear-gradient(135deg,#efe6d9,#d9a7a0)",
     fecha: data.fecha ?? "",
+    imagen: FOTOS[hashSlug(slug) % FOTOS.length],
     contenido: content,
     html: marked.parse(content, { async: false }) as string,
   };

@@ -3,7 +3,8 @@ import { ArrowRight, MessageCircleHeart } from "lucide-react";
 import { getArticulos } from "@/lib/articulos";
 
 export default function Home() {
-  const articulos = getArticulos().slice(0, 3);
+  const [destacado, ...resto] = getArticulos();
+  const secundarios = resto.slice(0, 2);
 
   return (
     <div>
@@ -180,30 +181,62 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {articulos.map((a) => (
+        <div className="grid gap-6 md:grid-cols-2">
+          {destacado && (
             <Link
-              key={a.slug}
-              href={`/articulos/${a.slug}`}
-              className="group flex flex-col overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra"
+              href={`/articulos/${destacado.slug}`}
+              className="group flex flex-col overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra md:row-span-2"
             >
-              <div className="h-1 w-full" style={{ background: a.color }} />
-              <div className="flex flex-1 flex-col p-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={destacado.imagen}
+                alt={destacado.titulo}
+                className="h-56 w-full object-cover md:h-72"
+              />
+              <div className="flex flex-1 flex-col p-6">
                 <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-                  {a.categoria}
+                  {destacado.categoria}
                 </span>
-                <h3 className="mt-2 font-serif text-lg font-bold leading-snug group-hover:text-rosa-deep">
-                  {a.titulo}
+                <h3 className="mt-2 font-serif text-2xl font-bold leading-snug group-hover:text-rosa-deep">
+                  {destacado.titulo}
                 </h3>
-                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/60">
-                  {a.resumen}
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/60">
+                  {destacado.resumen}
                 </p>
                 <span className="mt-4 text-sm font-semibold text-rosa-deep">
                   Leer →
                 </span>
               </div>
             </Link>
-          ))}
+          )}
+
+          <div className="flex flex-col gap-6">
+            {secundarios.map((a) => (
+              <Link
+                key={a.slug}
+                href={`/articulos/${a.slug}`}
+                className="group flex gap-4 overflow-hidden rounded-xl border border-line bg-background p-4 transition-colors hover:border-tierra"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={a.imagen}
+                  alt={a.titulo}
+                  className="h-24 w-24 shrink-0 rounded-lg object-cover"
+                />
+                <div className="flex flex-1 flex-col justify-center">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+                    {a.categoria}
+                  </span>
+                  <h3 className="mt-1 font-serif text-base font-bold leading-snug group-hover:text-rosa-deep">
+                    {a.titulo}
+                  </h3>
+                  <span className="mt-1 text-xs font-semibold text-rosa-deep">
+                    Leer →
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

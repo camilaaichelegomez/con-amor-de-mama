@@ -36,18 +36,18 @@ export default async function ArticuloPage({
         <ArrowLeft size={16} /> Volver a artículos
       </Link>
 
-      <div
-        className="mt-6 flex h-52 items-center justify-center rounded-3xl text-7xl"
-        style={{ background: articulo.color }}
-      >
-        {articulo.emoji}
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={articulo.imagen}
+        alt={articulo.titulo}
+        className="mt-6 h-64 w-full rounded-xl object-cover md:h-80"
+      />
 
       <div className="mt-7">
-        <span className="text-sm font-semibold uppercase tracking-wide text-tierra">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted">
           {articulo.categoria}
         </span>
-        <h1 className="mt-2 font-serif text-3xl font-semibold leading-tight md:text-4xl">
+        <h1 className="mt-2 font-serif text-3xl font-bold leading-tight md:text-4xl">
           {articulo.titulo}
         </h1>
         <p className="mt-3 text-lg text-foreground/70">{articulo.resumen}</p>
@@ -59,15 +59,15 @@ export default async function ArticuloPage({
       />
 
       {/* CTA asistente */}
-      <div className="mt-14 flex flex-col items-center gap-3 rounded-3xl bg-beige-soft p-8 text-center">
+      <div className="mt-14 flex flex-col items-center gap-3 rounded-xl border border-line bg-cream p-8 text-center">
         <MessageCircleHeart className="text-rosa-deep" size={30} />
-        <h2 className="font-serif text-xl font-semibold">¿Te quedó alguna duda?</h2>
+        <h2 className="font-serif text-xl font-bold">¿Te quedó alguna duda?</h2>
         <p className="max-w-md text-sm text-foreground/75">
           Nuestra asistente conoce este y todos los artículos. Pregúntale lo que necesites.
         </p>
         <Link
           href="/asistente"
-          className="mt-1 inline-flex items-center gap-2 rounded-full bg-rosa-deep px-6 py-3 text-sm font-semibold text-white transition-transform hover:scale-105"
+          className="mt-1 inline-flex items-center gap-2 rounded-md bg-rosa-deep px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
         >
           Hablar con la asistente
         </Link>
