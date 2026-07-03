@@ -1,63 +1,197 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta Con Amor de Mamá Sur — artesanal, cálida, atemporal */
-  --background: #FAF6F0;      /* crema cálida — fondo base */
-  --foreground: #2A1F14;      /* café oscuro — texto principal */
-  --cream: #F4EDE2;           /* lino — fondos de sección */
-  --beige: #EFEAE3;           /* beige medio */
-  --beige-soft: #F4EDE2;      /* lino suave */
-  --rosa: #EDD5CC;            /* terracota muy suave — chips, badges */
-  --rosa-deep: #B5533C;       /* terracota — CTA principal */
-  --menta: #C8D4BE;           /* verde salvia suave */
-  --menta-deep: #6B7A5B;      /* verde salvia — acentos secundarios */
-  --tierra: #C4A882;          /* tan cálido — labels */
-  --tierra-deep: #8B6B55;     /* marrón cálido — acentos */
-  --amarillo: #D4A843;        /* ocre */
-  --muted: #8B7B6B;           /* taupe — texto secundario */
-  --line: #E8DDD0;            /* arena — bordes */
+  /* Base */
+  --background: #FFF8F0;      /* crema — fondo principal, nunca blanco puro */
+  --surface: #FFFFFF;         /* tarjetas y superficies elevadas */
+  --foreground: #4A3B36;      /* chocolate suave — texto principal */
+  --muted: #8A7A73;           /* texto secundario */
+  --line: #E8DDD5;            /* bordes de inputs y separadores */
+
+  /* Primarios */
+  --pink: #FF7BB5;            /* rosa chicle — CTA, acentos fuertes */
+  --pink-dark: #E5589B;       /* hover de rosa, texto rosa sobre crema */
+  --pink-light: #FFD6E8;      /* fondos rosa suave */
+  --sky: #7EC8E3;             /* celeste cielo — secundario */
+  --sky-light: #D6EFF9;       /* fondo de sección celeste suave */
+
+  /* Acentos (uso puntual) */
+  --lilac: #C9A7EB;
+  --butter: #FFD97A;
+  --mint: #8FE3C0;
+
+  /* Gradientes de firma */
+  --gradient-hero: linear-gradient(135deg, #FFD6E8 0%, #E3D0F5 55%, #D6EFF9 100%);
+  --gradient-cta: linear-gradient(135deg, #FF7BB5 0%, #C9A7EB 100%);
+
+  /* Sombras sticker */
+  --sticker: 4px 4px 0 rgba(74, 59, 54, 0.15);
+  --sticker-hover: 6px 6px 0 rgba(74, 59, 54, 0.2);
+  --soft: 0 8px 24px rgba(255, 123, 181, 0.18);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --color-cream: var(--cream);
-  --color-beige: var(--beige);
-  --color-beige-soft: var(--beige-soft);
-  --color-rosa: var(--rosa);
-  --color-rosa-deep: var(--rosa-deep);
-  --color-menta: var(--menta);
-  --color-menta-deep: var(--menta-deep);
-  --color-tierra: var(--tierra);
-  --color-tierra-deep: var(--tierra-deep);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-amarillo: var(--amarillo);
-  --font-sans: var(--font-source-sans);
-  --font-serif: var(--font-fraunces);
+  --color-pink: var(--pink);
+  --color-pink-dark: var(--pink-dark);
+  --color-pink-light: var(--pink-light);
+  --color-sky: var(--sky);
+  --color-sky-light: var(--sky-light);
+  --color-lilac: var(--lilac);
+  --color-butter: var(--butter);
+  --color-mint: var(--mint);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fredoka);
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 28px;
+  --shadow-sticker: 4px 4px 0 rgba(74, 59, 54, 0.15);
+  --shadow-sticker-hover: 6px 6px 0 rgba(74, 59, 54, 0.2);
+  --shadow-soft: 0 8px 24px rgba(255, 123, 181, 0.18);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-source-sans), 'Helvetica Neue', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  font-size: 16px;
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-size: 17px;
   line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  font-weight: 700;
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.15;
+}
+h3 { font-weight: 500; }
+
+/* Focus visible — ring rosa en todo elemento interactivo */
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
+/* ── Botones ── */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  border: 3px solid var(--foreground);
+  border-radius: 999px;
+  padding: 14px 32px;
+  box-shadow: var(--sticker);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.btn-primary { background: var(--pink); color: #fff; }
+.btn-secondary { background: var(--surface); color: var(--foreground); }
+.btn-primary:hover { background: var(--pink-dark); }
+.btn-primary:hover,
+.btn-secondary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--sticker-hover);
+}
+.btn-primary:active,
+.btn-secondary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 rgba(74, 59, 54, 0.15);
+}
+.btn-sm { padding: 10px 22px; font-size: 16px; }
+
+/* ── Tarjeta sticker ── */
+.sticker-card {
+  background: var(--surface);
+  border: 3px solid var(--foreground);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sticker);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticker-card:hover {
+  transform: translate(-2px, -2px) rotate(-0.5deg);
+  box-shadow: var(--sticker-hover);
+}
+
+/* ── Badges / pills ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: var(--font-nunito), sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--foreground);
+}
+.badge-butter { background: var(--butter); }
+.badge-mint { background: var(--mint); }
+.badge-sky { background: var(--sky-light); }
+.badge-pink { background: var(--pink-light); }
+
+/* Eyebrow de sección */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: var(--sky-light);
+  color: var(--foreground);
+  font-family: var(--font-nunito), sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── Fondos de firma ── */
+.bg-gradient-hero { background: var(--gradient-hero); }
+.bg-gradient-cta { background: var(--gradient-cta); }
+
+/* ── Animación flotante decorativa ── */
+@keyframes floaty {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+.float-anim {
+  animation: floaty 4s ease-in-out infinite alternate;
+}
+.float-anim-delay {
+  animation: floaty 4s ease-in-out 1.6s infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-anim,
+  .float-anim-delay {
+    animation: none;
+  }
+  .sticker-card,
+  .btn-primary,
+  .btn-secondary {
+    transition: none;
+  }
+}
+
+/* ── Prosa de artículos ── */
 .prose-cadm h2 {
   font-size: 1.6rem;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  color: var(--tierra-deep);
+  color: var(--foreground);
 }
 .prose-cadm h3 {
   font-size: 1.25rem;
@@ -68,7 +202,7 @@ h1, h2, h3, h4 {
 .prose-cadm p {
   margin-bottom: 1rem;
   line-height: 1.8;
-  color: #4a3a2a;
+  color: #5d4c45;
 }
 .prose-cadm ul {
   list-style: disc;
@@ -80,17 +214,9 @@ h1, h2, h3, h4 {
   margin-bottom: 0.4rem;
 }
 .prose-cadm strong {
-  color: var(--rosa-deep);
+  color: var(--pink-dark);
 }
 .prose-cadm a {
-  color: var(--tierra-deep);
+  color: var(--pink-dark);
   text-decoration: underline;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-up {
-  animation: fadeUp 0.6s ease both;
 }

@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect, FormEvent } from "react";
 import Link from "next/link";
-import { Send, Heart, BookOpen } from "lucide-react";
+import { Send, BookOpen } from "lucide-react";
+import { HeartBubble } from "@/components/decor";
 
 interface Fuente {
   titulo: string;
@@ -84,7 +85,7 @@ export default function AsistentePage() {
         {
           role: "model",
           content:
-            "Uy, tuve un problemita para responder. ¿Puedes intentarlo de nuevo en un momento?",
+            "No pude responder esta vez. Inténtalo de nuevo en un momento, o escríbenos por WhatsApp.",
         },
       ]);
     } finally {
@@ -106,15 +107,15 @@ export default function AsistentePage() {
 
   return (
     <div className="mx-auto flex h-[calc(100vh-65px)] max-w-3xl flex-col px-4">
-      <div className="flex items-center gap-3 border-b border-line py-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rosa/50">
-          <Heart className="text-rosa-deep" size={20} fill="currentColor" />
+      <div className="flex items-center gap-3 border-b-2 border-line py-4">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-pink-light">
+          <HeartBubble size={22} className="text-pink-dark" />
         </div>
         <div>
-          <h1 className="font-serif text-lg font-bold leading-tight">
+          <h1 className="font-display text-lg font-semibold leading-tight">
             Asistente de crianza
           </h1>
-          <p className="text-xs text-muted">
+          <p className="text-xs font-bold text-muted">
             Entrenada con nuestros artículos de maternidad
           </p>
         </div>
@@ -122,7 +123,7 @@ export default function AsistentePage() {
 
       <div className="flex-1 space-y-5 overflow-y-auto py-6">
         <div className="flex justify-start">
-          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-cream px-4 py-3 text-[15px] leading-relaxed">
+          <div className="max-w-[85%] rounded-md rounded-tl-sm bg-sky-light px-4 py-3 text-[15px] font-semibold leading-relaxed">
             {WELCOME}
           </div>
         </div>
@@ -133,7 +134,7 @@ export default function AsistentePage() {
               <button
                 key={c}
                 onClick={() => send(c)}
-                className="rounded-lg border border-line bg-background px-3.5 py-2 text-sm text-foreground/80 transition-colors hover:border-tierra hover:text-rosa-deep"
+                className="min-h-[44px] rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-bold text-foreground/80 transition-colors hover:border-pink hover:text-pink-dark"
               >
                 {c}
               </button>
@@ -147,16 +148,16 @@ export default function AsistentePage() {
             className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
+              className={`max-w-[85%] whitespace-pre-wrap rounded-md px-4 py-3 text-[15px] leading-relaxed ${
                 m.role === "user"
-                  ? "rounded-tr-sm bg-rosa-deep text-white"
-                  : "rounded-tl-sm bg-cream text-foreground"
+                  ? "rounded-tr-sm bg-pink font-semibold text-white"
+                  : "rounded-tl-sm bg-surface font-semibold text-foreground shadow-soft"
               }`}
             >
               {m.content}
               {m.fuentes && m.fuentes.length > 0 && (
-                <div className="mt-3 border-t border-line/70 pt-2.5">
-                  <p className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-tierra-deep">
+                <div className="mt-3 border-t-2 border-line pt-2.5">
+                  <p className="mb-1.5 flex items-center gap-1 text-xs font-extrabold text-muted">
                     <BookOpen size={13} /> Basado en:
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -166,7 +167,7 @@ export default function AsistentePage() {
                       <Link
                         key={f.slug}
                         href={`/articulos/${f.slug}`}
-                        className="rounded-md bg-background px-2.5 py-1 text-xs font-medium text-tierra-deep ring-1 ring-line hover:bg-cream"
+                        className="rounded-full bg-sky-light px-3 py-1 text-xs font-bold text-foreground hover:bg-pink-light"
                       >
                         {f.titulo}
                       </Link>
@@ -175,8 +176,8 @@ export default function AsistentePage() {
                 </div>
               )}
               {m.estudios && m.estudios.length > 0 && (
-                <div className="mt-3 border-t border-line/70 pt-2.5">
-                  <p className="mb-1.5 text-xs font-semibold text-menta-deep">
+                <div className="mt-3 border-t-2 border-line pt-2.5">
+                  <p className="mb-1.5 text-xs font-extrabold text-muted">
                     Evidencia científica:
                   </p>
                   <ul className="space-y-1.5">
@@ -186,11 +187,13 @@ export default function AsistentePage() {
                           href={e.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block rounded-lg bg-background px-2.5 py-1.5 text-xs leading-snug text-foreground/80 ring-1 ring-line hover:bg-cream"
+                          className="block rounded-sm bg-background px-3 py-1.5 text-xs font-semibold leading-snug text-foreground/80 ring-2 ring-line hover:ring-pink"
                         >
-                          <span className="font-medium">{e.titulo}</span>
+                          <span className="font-bold">{e.titulo}</span>
                           {e.anio && (
-                            <span className="text-muted"> · {e.revista || "estudio"} ({e.anio})</span>
+                            <span className="text-muted">
+                              {" "}· {e.revista || "estudio"} ({e.anio})
+                            </span>
                           )}
                         </a>
                       </li>
@@ -204,11 +207,11 @@ export default function AsistentePage() {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-tl-sm bg-cream px-4 py-3.5">
+            <div className="rounded-md rounded-tl-sm bg-surface px-4 py-3.5 shadow-soft">
               <div className="flex gap-1.5">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep [animation-delay:-0.3s]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep [animation-delay:-0.15s]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-rosa-deep" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-pink [animation-delay:-0.3s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-pink [animation-delay:-0.15s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-pink" />
               </div>
             </div>
           </div>
@@ -216,8 +219,8 @@ export default function AsistentePage() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={onSubmit} className="border-t border-line py-4">
-        <div className="flex items-end gap-2 rounded-xl border border-line bg-background p-2 focus-within:border-tierra">
+      <form onSubmit={onSubmit} className="border-t-2 border-line py-4">
+        <div className="flex items-end gap-2 rounded-md border-2 border-line bg-surface p-2 focus-within:border-pink">
           <textarea
             ref={textareaRef}
             value={input}
@@ -233,18 +236,18 @@ export default function AsistentePage() {
             }}
             rows={1}
             placeholder="Escribe tu pregunta con confianza…"
-            className="max-h-[120px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none placeholder:text-muted"
+            className="max-h-[120px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] font-semibold outline-none placeholder:text-muted"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rosa-deep text-white transition-opacity disabled:opacity-40"
-            aria-label="Enviar"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-foreground bg-pink text-white shadow-sticker transition-opacity disabled:opacity-40"
+            aria-label="Enviar pregunta"
           >
             <Send size={18} />
           </button>
         </div>
-        <p className="mt-2 text-center text-[11px] text-muted">
+        <p className="mt-2 text-center text-[11px] font-bold text-muted">
           La asistente acompaña con cariño, pero no reemplaza a tu pediatra o matrona.
         </p>
       </form>

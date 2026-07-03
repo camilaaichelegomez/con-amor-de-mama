@@ -15,13 +15,13 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
   return (
     <div>
       {/* ── Filtro de categorías ── */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           onClick={() => setActiva(null)}
-          className={`rounded-md px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+          className={`min-h-[44px] rounded-full px-5 py-2 text-[13px] font-extrabold uppercase tracking-[0.08em] transition-colors ${
             activa === null
-              ? "bg-rosa-deep text-white"
-              : "border border-line bg-background text-tierra-deep hover:border-tierra"
+              ? "border-[3px] border-foreground bg-pink text-white shadow-sticker"
+              : "border-2 border-line bg-surface text-foreground/75 hover:border-pink"
           }`}
         >
           Todos
@@ -30,10 +30,10 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
           <button
             key={c}
             onClick={() => setActiva(c === activa ? null : c)}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+            className={`min-h-[44px] rounded-full px-5 py-2 text-[13px] font-extrabold uppercase tracking-[0.08em] transition-colors ${
               activa === c
-                ? "bg-rosa-deep text-white"
-                : "border border-line bg-background text-tierra-deep hover:border-tierra"
+                ? "border-[3px] border-foreground bg-pink text-white shadow-sticker"
+                : "border-2 border-line bg-surface text-foreground/75 hover:border-pink"
             }`}
           >
             {c}
@@ -45,30 +45,30 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
       {destacado && (
         <Link
           href={`/articulos/${destacado.slug}`}
-          className="group mt-8 grid gap-6 overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra md:grid-cols-2"
+          className="group mt-10 grid gap-0 overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1 md:grid-cols-2"
         >
           <div className="relative overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={destacado.imagen}
               alt={destacado.titulo}
-              className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] md:h-full"
+              className="h-64 w-full object-cover md:h-full"
             />
-            <span className="absolute left-4 top-4 rounded-md bg-background/95 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-tierra-deep">
+            <span className="badge badge-butter absolute left-4 top-4">
               {destacado.categoria}
             </span>
           </div>
           <div className="flex flex-col justify-center p-7 md:p-10">
-            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted">
+            <span className="flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">
               {destacado.fechaLegible}
               <span className="text-line">·</span>
               <Clock size={12} /> {destacado.lecturaMin} min
             </span>
-            <h2 className="mt-3 font-serif text-3xl font-bold leading-snug group-hover:text-rosa-deep md:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-semibold leading-snug group-hover:text-pink-dark">
               {destacado.titulo}
             </h2>
-            <p className="mt-3 leading-relaxed text-foreground/70">{destacado.resumen}</p>
-            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-rosa-deep">
+            <p className="mt-3 leading-relaxed text-foreground/75">{destacado.resumen}</p>
+            <span className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-pink-dark">
               Leer artículo <ArrowRight size={15} />
             </span>
           </div>
@@ -81,32 +81,32 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
           <Link
             key={a.slug}
             href={`/articulos/${a.slug}`}
-            className="group flex flex-col overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra"
+            className="group flex flex-col overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1"
           >
             <div className="relative overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={a.imagen}
                 alt={a.titulo}
-                className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                className="h-44 w-full object-cover"
               />
-              <span className="absolute left-3 top-3 rounded-md bg-background/95 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-tierra-deep">
+              <span className="badge badge-sky absolute left-3 top-3">
                 {a.categoria}
               </span>
             </div>
             <div className="flex flex-1 flex-col p-6">
-              <span className="flex items-center gap-2 text-xs text-muted">
+              <span className="flex items-center gap-2 text-xs font-bold text-muted">
                 {a.fechaLegible}
                 <span className="text-line">·</span>
                 <Clock size={11} /> {a.lecturaMin} min de lectura
               </span>
-              <h3 className="mt-2 font-serif text-xl font-bold leading-snug group-hover:text-rosa-deep">
+              <h3 className="mt-2 font-display text-[22px] leading-snug group-hover:text-pink-dark">
                 {a.titulo}
               </h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/70">
                 {a.resumen}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-rosa-deep">
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-extrabold text-pink-dark">
                 Leer artículo <ArrowRight size={14} />
               </span>
             </div>
@@ -115,8 +115,9 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
       </div>
 
       {filtrados.length === 0 && (
-        <p className="mt-10 text-center text-muted">
-          No hay artículos en esta categoría todavía.
+        <p className="mt-10 text-center font-semibold text-muted">
+          No hay artículos en esta categoría todavía. Mira todos los artículos con el
+          filtro “Todos”.
         </p>
       )}
     </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TonosSection from "@/components/TonosSection";
-import { Check, MessageCircle, Truck } from "lucide-react";
+import { Check, MessageCircle } from "lucide-react";
+import { Sparkle } from "@/components/decor";
 
 export const metadata = {
   title: "Columpio Ergonómico para bebé · Con Amor de Mamá Sur",
@@ -21,7 +22,7 @@ const FICHA = [
   { t: "Edad", d: "Desde los 6 meses (cuando se sientan solitos), hasta los 25 kg." },
   { t: "Seguridad", d: "Completamente acolchado. Sin base rígida ni partes duras." },
   { t: "Instalación", d: "Incluye cuerdas resistentes de 4 metros c/u. Se instala en cualquier viga, travesaño o árbol." },
-  { t: "Precio", d: "$36.990 · Envío GRATIS a todo Chile." },
+  { t: "Precio", d: "$36.990 · Envío gratis a todo Chile." },
 ];
 
 const FAQ = [
@@ -39,78 +40,79 @@ const FAQ = [
   },
   {
     q: "¿Hacen envíos? ¿Cuánto cuesta?",
-    a: "Hacemos entregas en La Unión y enviamos a todo Chile con envío GRATIS. Escríbenos por WhatsApp o Instagram y coordinamos el despacho hasta tu casa.",
+    a: "Hacemos entregas en La Unión y enviamos a todo Chile con envío gratis. Escríbenos por WhatsApp o Instagram y coordinamos el despacho hasta tu casa.",
   },
 ];
 
 export default function ProductoPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
+    <div className="mx-auto max-w-6xl px-5 py-14">
 
       {/* ── Imagen + compra ── */}
-      <div className="grid gap-10 md:grid-cols-2">
+      <div className="grid gap-12 md:grid-cols-2">
         <div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/fotos/IMG_20240724_102350_802.jpg"
-            alt="Columpio ergonómico Con Amor de Mamá Sur"
-            className="aspect-square w-full rounded-xl object-cover ring-1 ring-line"
-          />
-          <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="sticker-card rotate-[-1deg] overflow-hidden p-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/fotos/IMG_20240724_102350_802.jpg"
+              alt="Columpio ergonómico Con Amor de Mamá Sur"
+              className="aspect-square w-full rounded-[20px] object-cover"
+            />
+          </div>
+          <div className="mt-5 grid grid-cols-4 gap-3">
             {[
-              "/fotos/IMG_20240724_102350_840.jpg",
-              "/fotos/IMG_20240724_102350_897.jpg",
-              "/fotos/IMG_20240724_102350_696.jpg",
-              "/fotos/IMG_20240724_102350_802.jpg",
-            ].map((src, i) => (
-              <div key={i} className="overflow-hidden rounded-lg ring-1 ring-line">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={src}
-                  alt={`Vista ${i + 1} del columpio`}
-                  className="aspect-square w-full object-cover"
-                />
-              </div>
+              { src: "/fotos/IMG_20240724_102350_840.jpg", alt: "Bebé sentado en el columpio ergonómico" },
+              { src: "/fotos/IMG_20240724_102350_897.jpg", alt: "Columpio colgado visto de frente" },
+              { src: "/fotos/IMG_20240724_102350_696.jpg", alt: "Bebé meciéndose en el columpio" },
+              { src: "/fotos/IMG_20240724_102350_802.jpg", alt: "Detalle de costura del columpio" },
+            ].map((f, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={i}
+                src={f.src}
+                alt={f.alt}
+                className="aspect-square w-full rounded-md object-cover"
+              />
             ))}
           </div>
         </div>
 
         <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-            Hecho a mano en La Unión, sur de Chile
+          <span className="badge badge-butter">
+            <Sparkle size={13} /> Hecho a mano en el sur de Chile
           </span>
 
-          <h1 className="mt-3 font-serif text-4xl font-bold leading-tight">
-            Columpio Ergonómico
+          <h1 className="mt-4 font-display text-4xl font-semibold leading-tight">
+            Columpio ergonómico
           </h1>
-          <p className="mt-2 font-serif text-xl italic text-tierra-deep">
+          <p className="mt-2 text-lg font-bold text-foreground/80">
             Diversión y desarrollo en un solo movimiento.
           </p>
-          <p className="mt-4 leading-relaxed text-foreground/75">
-            Un columpio que divierte y estimula a tu bebé mientras se mece. Sin base
-            rígida, se adapta a su cuerpecito — hecho a mano con amor en el sur de Chile.
-          </p>
 
-          <div className="mt-6 flex items-baseline gap-4 border-y border-line py-5">
-            <span className="font-serif text-4xl font-bold text-rosa-deep">$36.990</span>
-            <span className="text-sm font-semibold text-menta-deep">Envío GRATIS</span>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <span className="font-display text-[28px] font-semibold text-pink-dark">
+              $36.990
+            </span>
+            <span className="badge badge-mint">Envío gratis a todo Chile</span>
           </div>
 
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-7 space-y-3">
             {BENEFICIOS.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-foreground/80">
-                <Check size={17} className="mt-0.5 shrink-0 text-menta-deep" />
-                <span>{b}</span>
+              <li key={b} className="flex items-start gap-3 text-foreground/85">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint">
+                  <Check size={14} strokeWidth={3} />
+                </span>
+                <span className="font-semibold">{b}</span>
               </li>
             ))}
           </ul>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
             <a
               href="https://wa.me/56937661841?text=Hola!%20Quiero%20info%20del%20columpio%20ergon%C3%B3mico"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-rosa-deep px-7 py-3.5 font-semibold text-white transition-opacity hover:opacity-90"
+              className="btn-primary flex-1"
             >
               <MessageCircle size={18} /> Comprar por WhatsApp
             </a>
@@ -118,64 +120,76 @@ export default function ProductoPage() {
               href="https://instagram.com/conamordemama_sur"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-line bg-background px-7 py-3.5 font-semibold transition-colors hover:border-tierra"
+              className="btn-secondary flex-1"
             >
               Escribir por Instagram
             </a>
           </div>
 
-          <div className="mt-5 flex items-center gap-2 text-sm text-muted">
-            <Truck size={15} /> Entregas en La Unión · Envíos GRATIS a todo Chile
-          </div>
+          <p className="mt-5 text-sm font-bold text-muted">
+            Entregas en La Unión · Envíos gratis a todo Chile
+          </p>
         </div>
       </div>
 
       {/* ── Ficha técnica ── */}
-      <section className="mt-20 border-t border-line pt-12">
-        <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-          Especificaciones
+      <section className="mt-24">
+        <span className="eyebrow">
+          <Sparkle size={13} /> Especificaciones
         </span>
-        <h2 className="mt-2 font-serif text-3xl font-bold">Ficha técnica</h2>
+        <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">
+          Ficha técnica
+        </h2>
 
-        <dl className="mt-8 grid gap-x-10 gap-y-0 sm:grid-cols-2">
+        <div className="mt-9 grid gap-5 sm:grid-cols-2">
           {FICHA.map((f) => (
-            <div key={f.t} className="border-b border-line py-5">
-              <dt className="text-xs font-semibold uppercase tracking-widest text-muted">
+            <div key={f.t} className="rounded-lg bg-surface p-6 shadow-soft">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">
                 {f.t}
-              </dt>
-              <dd className="mt-1.5 leading-relaxed text-foreground/80">{f.d}</dd>
+              </p>
+              <p className="mt-2 font-semibold leading-relaxed text-foreground/85">
+                {f.d}
+              </p>
             </div>
           ))}
-        </dl>
+        </div>
       </section>
 
       {/* ── Tonos / diseños ── */}
       <TonosSection />
 
       {/* ── FAQ ── */}
-      <section id="faq" className="mt-20 border-t border-line pt-12">
-        <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-          Resolvemos tus dudas
+      <section id="faq" className="mt-24">
+        <span className="eyebrow">
+          <Sparkle size={13} /> Resolvemos tus dudas
         </span>
-        <h2 className="mt-2 font-serif text-3xl font-bold">Preguntas frecuentes</h2>
+        <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">
+          Preguntas frecuentes
+        </h2>
 
-        <div className="mx-auto mt-8 max-w-2xl divide-y divide-line rounded-xl border border-line bg-cream">
+        <div className="mt-9 max-w-2xl space-y-4">
           {FAQ.map((f) => (
-            <details key={f.q} className="group px-6 py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            <details
+              key={f.q}
+              className="group rounded-lg bg-surface px-6 py-5 shadow-soft"
+            >
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-medium">
                 {f.q}
-                <span className="shrink-0 text-rosa-deep transition-transform group-open:rotate-45">
+                <span className="shrink-0 font-display text-xl text-pink-dark transition-transform group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-3 leading-relaxed text-foreground/75">{f.a}</p>
+              <p className="mt-3 leading-relaxed text-foreground/80">{f.a}</p>
             </details>
           ))}
         </div>
 
-        <p className="mt-6 text-sm text-muted">
+        <p className="mt-7 text-sm font-bold text-muted">
           ¿Otra duda?{" "}
-          <Link href="/asistente" className="font-semibold text-rosa-deep underline underline-offset-2">
+          <Link
+            href="/asistente"
+            className="text-pink-dark underline underline-offset-2"
+          >
             Pregúntale a nuestra asistente
           </Link>
           .

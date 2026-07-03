@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clock, MessageCircleHeart } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { getArticulo, getArticulos } from "@/lib/articulos";
+import { Sparkle } from "@/components/decor";
 
 export function generateStaticParams() {
   return getArticulos().map((a) => ({ slug: a.slug }));
@@ -40,62 +41,66 @@ export default async function ArticuloPage({
     <article className="mx-auto max-w-3xl px-5 py-12">
       <Link
         href="/articulos"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-rosa-deep"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-muted transition-colors hover:text-pink-dark"
       >
         <ArrowLeft size={16} /> Volver a artículos
       </Link>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={articulo.imagen}
-        alt={articulo.titulo}
-        className="mt-6 h-64 w-full rounded-xl object-cover md:h-80"
-      />
+      <div className="sticker-card mt-6 overflow-hidden p-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={articulo.imagen}
+          alt={articulo.titulo}
+          className="h-60 w-full rounded-[20px] object-cover md:h-80"
+        />
+      </div>
 
-      <div className="mt-7">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-widest text-muted">
-          <span className="text-tierra-deep">{articulo.categoria}</span>
-          <span className="text-line">·</span>
-          <span>{articulo.fechaLegible}</span>
-          <span className="text-line">·</span>
-          <span className="inline-flex items-center gap-1 normal-case tracking-normal">
+      <div className="mt-8">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="badge badge-sky">{articulo.categoria}</span>
+          <span className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">
+            {articulo.fechaLegible}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[13px] font-bold text-muted">
             <Clock size={12} /> {articulo.lecturaMin} min de lectura
           </span>
         </div>
-        <h1 className="mt-3 font-serif text-3xl font-bold leading-tight md:text-4xl">
+        <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.15] md:text-4xl">
           {articulo.titulo}
         </h1>
-        <p className="mt-3 text-lg text-foreground/70">{articulo.resumen}</p>
+        <p className="mt-3 text-lg font-semibold text-foreground/75">
+          {articulo.resumen}
+        </p>
       </div>
 
       <div
-        className="prose-cadm mt-8 border-t border-line pt-8"
+        className="prose-cadm mt-8 border-t-2 border-line pt-8"
         dangerouslySetInnerHTML={{ __html: articulo.html }}
       />
 
       {/* CTA asistente */}
-      <div className="mt-14 flex flex-col items-center gap-3 rounded-xl border border-line bg-cream p-8 text-center">
-        <MessageCircleHeart className="text-rosa-deep" size={30} />
-        <h2 className="font-serif text-xl font-bold">¿Te quedó alguna duda?</h2>
-        <p className="max-w-md text-sm text-foreground/75">
-          Nuestra asistente conoce este y todos los artículos. Pregúntale lo que necesites.
+      <div className="bg-gradient-cta relative mt-14 overflow-hidden rounded-lg p-8 text-center">
+        <Sparkle size={16} className="absolute left-[8%] top-5 text-white/70" />
+        <h2 className="font-display text-xl font-semibold text-white">
+          ¿Te quedó alguna duda?
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm font-semibold text-white/90">
+          Nuestra asistente conoce este y todos los artículos. Pregúntale lo que
+          necesites.
         </p>
-        <Link
-          href="/asistente"
-          className="mt-1 inline-flex items-center gap-2 rounded-md bg-rosa-deep px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          Hablar con la asistente
+        <Link href="/asistente" className="btn-secondary btn-sm mt-5">
+          Preguntar a la asistente
         </Link>
       </div>
 
       {/* Relacionados */}
       {relacionados.length > 0 && (
-        <section className="mt-14 border-t border-line pt-10">
+        <section className="mt-14 border-t-2 border-line pt-10">
           <div className="flex items-end justify-between gap-4">
-            <h2 className="font-serif text-2xl font-bold">Sigue leyendo</h2>
+            <h2 className="font-display text-2xl font-semibold">Sigue leyendo</h2>
             <Link
               href="/articulos"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-rosa-deep transition-all hover:gap-2.5"
+              className="inline-flex items-center gap-1.5 text-sm font-extrabold text-pink-dark transition-all hover:gap-2.5"
             >
               Ver todos <ArrowRight size={14} />
             </Link>
@@ -105,7 +110,7 @@ export default async function ArticuloPage({
               <Link
                 key={a.slug}
                 href={`/articulos/${a.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-line bg-background transition-colors hover:border-tierra"
+                className="group flex flex-col overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -114,10 +119,10 @@ export default async function ArticuloPage({
                   className="h-28 w-full object-cover"
                 />
                 <div className="flex flex-1 flex-col p-4">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+                  <span className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">
                     {a.categoria}
                   </span>
-                  <h3 className="mt-1.5 font-serif text-base font-bold leading-snug group-hover:text-rosa-deep">
+                  <h3 className="mt-1.5 font-display text-base leading-snug group-hover:text-pink-dark">
                     {a.titulo}
                   </h3>
                 </div>
