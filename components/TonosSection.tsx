@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Sparkle } from "@/components/decor";
+import BotonPagar from "@/components/BotonPagar";
+import { PRECIO_COLUMPIO } from "@/lib/producto";
 
 const WSP = "56937661841";
 
@@ -54,19 +56,22 @@ function TonoCard({ t, index }: { t: Tono; index: number }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 px-4 py-3.5">
         <span className="font-display text-base font-medium">{t.nombre}</span>
         {!t.agotado && (
-          <a
-            href={`https://wa.me/${WSP}?text=${encodeURIComponent(
-              `Hola, me interesa el columpio ${t.nombre}`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary w-full !px-4 !py-2 !text-[15px] sm:w-auto sm:shrink-0"
-          >
-            Lo quiero
-          </a>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <a
+              href={`https://wa.me/${WSP}?text=${encodeURIComponent(
+                `Hola, me interesa el columpio ${t.nombre}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-full !px-4 !py-2 !text-[15px] sm:w-auto sm:shrink-0"
+            >
+              Lo quiero
+            </a>
+            <BotonPagar diseno={t.nombre} />
+          </div>
         )}
       </div>
     </div>
@@ -83,7 +88,8 @@ export default function TonosSection() {
         Nuestros diseños
       </h2>
       <p className="mt-3 max-w-lg text-foreground/75">
-        Cada columpio viene en distintos diseños, todos cosidos a mano. Pasa el
+        Cada columpio viene en distintos diseños, todos cosidos a mano, a{" "}
+        {PRECIO_COLUMPIO.toLocaleString("es-CL")} con envío gratis. Pasa el
         cursor sobre cada uno para ver otro ángulo.
       </p>
 
