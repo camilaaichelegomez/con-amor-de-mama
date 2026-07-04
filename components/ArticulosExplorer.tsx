@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Clock } from "lucide-react";
 import type { ArticuloMeta } from "@/lib/articulos";
+import IlustracionArticulo from "@/components/IlustracionArticulo";
 
 export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMeta[] }) {
   const categorias = Array.from(new Set(articulos.map((a) => a.categoria)));
@@ -48,11 +49,9 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
           className="group mt-10 grid gap-0 overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1 md:grid-cols-2"
         >
           <div className="relative overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={destacado.imagen}
-              alt={destacado.titulo}
-              className="h-64 w-full object-cover md:h-full"
+            <IlustracionArticulo
+              categoria={destacado.categoria}
+              className="h-64 w-full md:h-full"
             />
             <span className="badge badge-butter absolute left-4 top-4">
               {destacado.categoria}
@@ -84,12 +83,7 @@ export default function ArticulosExplorer({ articulos }: { articulos: ArticuloMe
             className="group flex flex-col overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1"
           >
             <div className="relative overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={a.imagen}
-                alt={a.titulo}
-                className="h-44 w-full object-cover"
-              />
+              <IlustracionArticulo categoria={a.categoria} className="h-44 w-full" />
               <span className="badge badge-sky absolute left-3 top-3">
                 {a.categoria}
               </span>

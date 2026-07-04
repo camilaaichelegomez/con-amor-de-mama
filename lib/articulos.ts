@@ -5,13 +5,6 @@ import { marked } from "marked";
 
 const ARTICULOS_DIR = path.join(process.cwd(), "content", "articulos");
 
-const FOTOS = [
-  "/fotos/IMG_20240724_102350_696.jpg",
-  "/fotos/IMG_20240724_102350_840.jpg",
-  "/fotos/IMG_20240724_102350_897.jpg",
-  "/fotos/IMG_20240724_102350_802.jpg",
-];
-
 export interface ArticuloMeta {
   slug: string;
   titulo: string;
@@ -22,18 +15,11 @@ export interface ArticuloMeta {
   fecha: string;
   fechaLegible: string;
   lecturaMin: number;
-  imagen: string;
 }
 
 export interface Articulo extends ArticuloMeta {
   contenido: string; // markdown crudo
   html: string;      // markdown renderizado
-}
-
-function hashSlug(slug: string): number {
-  let h = 0;
-  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
-  return h;
 }
 
 const MESES = [
@@ -71,7 +57,6 @@ function leerArchivo(file: string): Articulo {
     fecha,
     fechaLegible: formatearFecha(fecha),
     lecturaMin: minutosLectura(content),
-    imagen: FOTOS[hashSlug(slug) % FOTOS.length],
     contenido: content,
     html: marked.parse(content, { async: false }) as string,
   };

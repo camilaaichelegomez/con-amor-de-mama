@@ -108,6 +108,54 @@ export function HeartBubble({
   );
 }
 
+export function Moon({
+  className = "",
+  size = 40,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        fill="currentColor"
+        d="M24 2 C14 4 7 12.5 7 21 C7 30.5 15 38 24.5 38 C30 38 35 35.5 38 31 C33.5 33 27.5 32 23 27.5 C17.5 22 17 13 21.5 6 C22.3 4.7 23.1 3.5 24 2 Z"
+      />
+    </svg>
+  );
+}
+
+export function Swing({
+  className = "",
+  width = 70,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 70 84"
+      width={width}
+      aria-hidden="true"
+      className={className}
+    >
+      <line x1="10" y1="0" x2="26" y2="46" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <line x1="60" y1="0" x2="44" y2="46" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path
+        fill="currentColor"
+        d="M14 44 C14 62 22 78 35 78 C48 78 56 62 56 44 C56 40 52 38 35 38 C18 38 14 40 14 44 Z"
+      />
+      <circle cx="35" cy="56" r="4" fill="#fff" opacity="0.8" />
+    </svg>
+  );
+}
+
 export function RainbowDivider({ className = "" }: { className?: string }) {
   return (
     <div className={className} aria-hidden="true">

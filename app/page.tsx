@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getArticulos } from "@/lib/articulos";
 import { Sparkle, Cloud, Daisy } from "@/components/decor";
+import IlustracionArticulo from "@/components/IlustracionArticulo";
 
 export default function Home() {
   const [destacado, ...resto] = getArticulos();
@@ -189,11 +190,9 @@ export default function Home() {
               href={`/articulos/${destacado.slug}`}
               className="group flex flex-col overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1 md:row-span-2"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={destacado.imagen}
-                alt={destacado.titulo}
-                className="h-56 w-full object-cover md:h-72"
+              <IlustracionArticulo
+                categoria={destacado.categoria}
+                className="h-56 w-full md:h-72"
               />
               <div className="flex flex-1 flex-col p-6">
                 <span className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">
@@ -219,11 +218,9 @@ export default function Home() {
                 href={`/articulos/${a.slug}`}
                 className="group flex gap-4 rounded-lg bg-surface p-4 shadow-soft transition-transform hover:-translate-y-1"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={a.imagen}
-                  alt={a.titulo}
-                  className="h-24 w-24 shrink-0 rounded-md object-cover"
+                <IlustracionArticulo
+                  categoria={a.categoria}
+                  className="h-24 w-24 shrink-0 rounded-md"
                 />
                 <div className="flex flex-1 flex-col justify-center">
                   <span className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">

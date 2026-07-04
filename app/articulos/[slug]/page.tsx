@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { getArticulo, getArticulos } from "@/lib/articulos";
 import { Sparkle } from "@/components/decor";
+import IlustracionArticulo from "@/components/IlustracionArticulo";
 
 export function generateStaticParams() {
   return getArticulos().map((a) => ({ slug: a.slug }));
@@ -47,11 +48,9 @@ export default async function ArticuloPage({
       </Link>
 
       <div className="sticker-card mt-6 overflow-hidden p-2.5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={articulo.imagen}
-          alt={articulo.titulo}
-          className="h-60 w-full rounded-[20px] object-cover md:h-80"
+        <IlustracionArticulo
+          categoria={articulo.categoria}
+          className="h-60 w-full rounded-[20px] md:h-80"
         />
       </div>
 
@@ -112,12 +111,7 @@ export default async function ArticuloPage({
                 href={`/articulos/${a.slug}`}
                 className="group flex flex-col overflow-hidden rounded-lg bg-surface shadow-soft transition-transform hover:-translate-y-1"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={a.imagen}
-                  alt={a.titulo}
-                  className="h-28 w-full object-cover"
-                />
+                <IlustracionArticulo categoria={a.categoria} className="h-28 w-full" />
                 <div className="flex flex-1 flex-col p-4">
                   <span className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">
                     {a.categoria}
