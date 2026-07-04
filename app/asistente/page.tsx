@@ -106,7 +106,7 @@ export default function AsistentePage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-65px)] max-w-3xl flex-col px-4">
+    <div className="mx-auto flex h-[calc(100dvh-74px)] max-w-3xl flex-col px-4">
       <div className="flex items-center gap-3 border-b-2 border-line py-4">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-pink-light">
           <HeartBubble size={22} className="text-pink-dark" />

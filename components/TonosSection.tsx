@@ -54,7 +54,7 @@ function TonoCard({ t, index }: { t: Tono; index: number }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+      <div className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <span className="font-display text-base font-medium">{t.nombre}</span>
         {!t.agotado && (
           <a
@@ -63,7 +63,7 @@ function TonoCard({ t, index }: { t: Tono; index: number }) {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary shrink-0 !px-4 !py-2 !text-[15px]"
+            className="btn-primary w-full !px-4 !py-2 !text-[15px] sm:w-auto sm:shrink-0"
           >
             Lo quiero
           </a>

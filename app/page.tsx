@@ -33,15 +33,15 @@ export default function Home() {
                 seguros desde los 6 meses hasta los 25 kilos.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link href="/producto" className="btn-primary">
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+                <Link href="/producto" className="btn-primary w-full sm:w-auto">
                   Ver columpios
                 </Link>
                 <a
                   href="https://wa.me/56937661841?text=Hola!%20Quiero%20info%20del%20columpio%20ergon%C3%B3mico"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-secondary"
+                  className="btn-secondary w-full sm:w-auto"
                 >
                   Escríbenos por WhatsApp
                 </a>
@@ -67,7 +67,7 @@ export default function Home() {
                 <img
                   src="/fotos/IMG_20240724_102350_696.jpg"
                   alt="Bebé disfrutando el columpio ergonómico Con Amor de Mamá Sur"
-                  className="h-[420px] w-full rounded-[20px] object-cover md:h-[480px]"
+                  className="h-[320px] w-full rounded-[20px] object-cover sm:h-[420px] md:h-[480px]"
                 />
               </div>
               <div className="sticker-card absolute -bottom-5 -left-4 rotate-[-2deg] px-5 py-2.5">

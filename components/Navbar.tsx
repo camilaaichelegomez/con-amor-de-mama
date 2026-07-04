@@ -60,7 +60,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div className="bg-gradient-hero fixed inset-0 top-[62px] z-40 md:hidden">
+        <div className="bg-gradient-hero absolute left-0 right-0 top-full z-40 h-[calc(100dvh-74px)] md:hidden">
           <div className="relative flex h-full flex-col items-center justify-center gap-8 px-8 pb-24">
             <Sparkle size={22} className="absolute left-10 top-16 text-butter" />
             <Sparkle size={16} className="absolute right-12 top-32 text-pink" />
