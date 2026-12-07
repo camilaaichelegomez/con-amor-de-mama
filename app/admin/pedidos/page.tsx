@@ -28,6 +28,8 @@ const ESTADO_LABEL: Record<string, string> = {
   pending: "Pendiente",
   rejected: "Rechazado",
   in_process: "En revisión",
+  reserva_liberada: "Reserva liberada",
+  revision_pago_tardio: "Pago tardío · revisar inventario",
 };
 
 function badgeClase(estado: string) {

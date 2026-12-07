@@ -1,11 +1,16 @@
 import Link from "next/link";
+import { cargarCatalogo, precioColumpios } from "@/lib/catalogo-servidor";
 import { DESPACHO_NACIONAL, formatoCLP, PRECIO_COLUMPIO, PRODUCTO } from "@/lib/producto";
 import { ArrowRight } from "lucide-react";
 import { getArticulos } from "@/lib/articulos";
 import { Sparkle, Cloud, Daisy } from "@/components/decor";
 import IlustracionArticulo from "@/components/IlustracionArticulo";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const catalogo=await cargarCatalogo();
+  const precio=precioColumpios(catalogo,PRECIO_COLUMPIO);
   const [destacado, ...resto] = getArticulos();
   const secundarios = resto.slice(0, 2);
 
@@ -73,7 +78,7 @@ export default function Home() {
               </div>
               <div className="sticker-card absolute -bottom-5 -left-4 rotate-[-2deg] px-5 py-2.5">
                 <p className="font-display text-[28px] font-semibold text-pink-dark">
-                  {formatoCLP(PRECIO_COLUMPIO)}
+                  Desde {formatoCLP(precio)}
                 </p>
               </div>
             </div>
@@ -87,7 +92,7 @@ export default function Home() {
           <span className="badge badge-butter">
             <Sparkle size={13} /> Hecho a mano
           </span>
-          <span className="badge badge-mint">Despacho nacional {formatoCLP(DESPACHO_NACIONAL)}</span>
+          <span className="badge badge-mint">Despacho nacional {formatoCLP(catalogo?.despacho ?? DESPACHO_NACIONAL)}</span>
           <span className="badge badge-sky">Entrega gratis en La Unión</span>
         </div>
       </section>

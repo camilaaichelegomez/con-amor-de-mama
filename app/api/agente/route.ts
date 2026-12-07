@@ -1,7 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { buscarContexto } from "@/lib/rag";
-import { FICHA_COMERCIAL } from "@/lib/producto";
+import { fichaComercial, PRECIO_COLUMPIO } from "@/lib/producto";
+import { cargarCatalogo, precioColumpios } from "@/lib/catalogo-servidor";
 import { respuestaComercial } from "@/lib/respuesta-comercial";
 
 function limpiar(v: string | undefined): string | undefined {
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Pregunta requerida" }, { status: 400 });
     }
 
-    const comercial = respuestaComercial(question);
+    const comercial = await respuestaComercial(question);
     if (comercial) return NextResponse.json({ answer: comercial, fuentes: [], estudios: [] });
 
     const credentialsJson = limpiar(process.env.GOOGLE_VERTEX_CREDENTIALS);
@@ -118,9 +119,11 @@ export async function POST(request: NextRequest) {
           .slice(-8)
       : [];
 
+    const catalogo = await cargarCatalogo();
+    const ficha = fichaComercial(precioColumpios(catalogo, PRECIO_COLUMPIO), catalogo?.despacho);
     const chat = ai.chats.create({
       model: "gemini-2.5-flash",
-      config: { systemInstruction: SYSTEM_PROMPT + "\n\nFICHA VIGENTE:\n" + FICHA_COMERCIAL },
+      config: { systemInstruction: SYSTEM_PROMPT + "\n\nFICHA VIGENTE:\n" + ficha },
       history: safeHistory,
     });
     const prompt = `${contextoBloque}\n\nPREGUNTA DE LA MAMÁ:\n${question}`;

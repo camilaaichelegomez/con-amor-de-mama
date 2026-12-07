@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import type { Cotizacion } from "@/lib/compra";
-import { formatoCLP, TEXTO_DESPACHO } from "@/lib/producto";
+import { formatoCLP, textoDespacho } from "@/lib/producto";
 
 export interface DatosEnvio {
   nombre: string;
@@ -19,7 +19,8 @@ const CAMPOS = [
   { id: "comuna", label: "Comuna", max: 80, autoComplete: "address-level2", type: "text" },
 ] as const;
 
-export default function ModalDatosEnvio({ onCancelar, onCotizar, onPagar }: {
+export default function ModalDatosEnvio({ onCancelar, onCotizar, onPagar, despacho }: {
+  despacho?: number;
   onCancelar: () => void;
   onCotizar: (comuna: string) => Promise<Cotizacion>;
   onPagar: (datos: DatosEnvio, cotizacion: Cotizacion) => Promise<void>;
@@ -59,7 +60,7 @@ export default function ModalDatosEnvio({ onCancelar, onCotizar, onPagar }: {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 id="titulo-envio" className="font-display text-2xl font-semibold">Datos de envío</h2>
-            <p className="mt-1 text-sm font-semibold text-muted">{TEXTO_DESPACHO}</p>
+            <p className="mt-1 text-sm font-semibold text-muted">{textoDespacho(despacho)}</p>
           </div>
           <button type="button" onClick={onCancelar} disabled={cargando} aria-label="Cerrar"
             className="grid min-h-[44px] min-w-[44px] place-items-center rounded-full text-muted"><X size={20} /></button>

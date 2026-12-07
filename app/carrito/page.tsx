@@ -1,18 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
-import { productoPorSku } from "@/lib/catalogo";
-import { MAX_UNIDADES, subtotalCarrito, type Cotizacion } from "@/lib/compra";
-import { formatoCLP, TEXTO_DESPACHO } from "@/lib/producto";
+import { productoPorSku, type ProductoCatalogo } from "@/lib/catalogo";
+import { MAX_UNIDADES, type Cotizacion } from "@/lib/compra";
+import { formatoCLP, textoDespacho } from "@/lib/producto";
 import ModalDatosEnvio, { type DatosEnvio } from "@/components/ModalDatosEnvio";
 import { Sparkle } from "@/components/decor";
 
 export default function CarritoPage() {
   const { items, ajustar, quitar, vaciar, totalItems } = useCart();
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [catalogo,setCatalogo] = useState<{productos:ProductoCatalogo[];despacho:number}|null>(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch("/api/catalogo",{signal:controller.signal}).then((r)=>r.json()).then((data)=>{
+      if (Array.isArray(data?.productos)) setCatalogo(data);
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  },[]);
+  const productos=items.map((item)=>({item,producto:catalogo ? catalogo.productos.find((p)=>p.sku===item.sku) : productoPorSku(item.sku)}));
+  const subtotal=productos.every(({producto})=>producto) ? productos.reduce((s,{item,producto})=>s+(producto?.precio ?? 0)*item.cantidad,0) : null;
   const intento = useRef<{ datos: string; referencia: string } | null>(null);
 
   async function cotizar(comuna: string): Promise<Cotizacion> {
@@ -69,23 +79,23 @@ export default function CarritoPage() {
       <span className="eyebrow"><Sparkle size={13} /> Tu selección</span>
       <h1 className="mt-4 font-display text-3xl font-semibold md:text-4xl">Tu carrito</h1>
       <ul className="mt-6 grid gap-4">
-        {items.map((item) => {
-          const producto = productoPorSku(item.sku)!;
+        {productos.map(({item,producto}) => {
+          const nombre=producto?.nombre ?? "Producto no disponible";
           return (
             <li key={item.sku} className="sticker-card grid gap-2 p-4">
               <div className="flex justify-between gap-3">
-                <span className="font-display text-lg font-semibold">{producto.nombre}</span>
-                <span className="shrink-0 font-semibold text-pink-dark">{formatoCLP(producto.precio * item.cantidad)}</span>
+                <span className="font-display text-lg font-semibold">{nombre}</span>
+                <span className="shrink-0 font-semibold text-pink-dark">{producto ? formatoCLP(producto.precio * item.cantidad) : "Sin precio"}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => ajustar(item.sku, -1)} disabled={item.cantidad <= 1}
-                  aria-label={"Reducir cantidad de " + producto.nombre}
+                  aria-label={"Reducir cantidad de " + nombre}
                   className="min-h-[44px] min-w-[44px] rounded-full bg-background font-bold disabled:opacity-40">−</button>
                 <span className="min-w-6 text-center font-bold">{item.cantidad}</span>
                 <button type="button" onClick={() => ajustar(item.sku, 1)} disabled={totalItems >= MAX_UNIDADES}
-                  aria-label={"Aumentar cantidad de " + producto.nombre}
+                  aria-label={"Aumentar cantidad de " + nombre}
                   className="min-h-[44px] min-w-[44px] rounded-full bg-background font-bold disabled:opacity-40">+</button>
-                <button type="button" onClick={() => quitar(item.sku)} aria-label={"Quitar " + producto.nombre}
+                <button type="button" onClick={() => quitar(item.sku)} aria-label={"Quitar " + nombre}
                   className="ml-auto grid min-h-[44px] min-w-[44px] place-items-center rounded-full text-pink-dark">
                   <Trash2 size={18} />
                 </button>
@@ -96,14 +106,14 @@ export default function CarritoPage() {
       </ul>
       <div className="mt-6 flex justify-between rounded-lg bg-surface p-5 shadow-soft">
         <span className="font-semibold">Subtotal</span>
-        <span className="font-display text-xl font-semibold text-pink-dark">{formatoCLP(subtotalCarrito(items))}</span>
+        <span className="font-display text-xl font-semibold text-pink-dark">{subtotal===null ? "Por confirmar" : formatoCLP(subtotal)}</span>
       </div>
-      <p className="mt-3 text-sm font-semibold text-muted">{TEXTO_DESPACHO} Calcula el total con tu comuna.</p>
+      <p className="mt-3 text-sm font-semibold text-muted">{textoDespacho(catalogo?.despacho)} Calcula el total con tu comuna.</p>
       <button type="button" onClick={() => setModalAbierto(true)} className="btn-primary mt-5 min-h-[44px] w-full">
         Datos de envío <ArrowRight size={18} />
       </button>
       <button type="button" onClick={vaciar} className="mt-2 min-h-[44px] px-1 text-sm font-semibold text-muted">Vaciar carrito</button>
-      {modalAbierto && <ModalDatosEnvio onCancelar={() => setModalAbierto(false)} onCotizar={cotizar} onPagar={pagar} />}
+      {modalAbierto && <ModalDatosEnvio despacho={catalogo?.despacho} onCancelar={() => setModalAbierto(false)} onCotizar={cotizar} onPagar={pagar} />}
     </div>
   );
 }

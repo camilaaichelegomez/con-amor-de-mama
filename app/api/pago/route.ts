@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { NextResponse } from "next/server";
-import { productoPorSku } from "@/lib/catalogo";
 import { leerCarrito } from "@/lib/compra";
-import { cotizarEnServidor, esTexto, MENSAJE_DESPACHO_PENDIENTE, origenCheckout } from "@/lib/checkout-server";
+import { cotizarEnServidor, esTexto, origenCheckout } from "@/lib/checkout-server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -29,11 +28,11 @@ export async function POST(request: Request) {
     return fallo("Revisa los datos de envío y los productos del carrito.", 400);
   }
 
-  const cotizacion = cotizarEnServidor(items, body.comuna);
-  if (!cotizacion) return fallo(MENSAJE_DESPACHO_PENDIENTE, 409);
-  if (body.totalEsperado !== cotizacion.total) return fallo("El total cambió. Vuelve a calcular el total antes de pagar.", 409);
-
   try {
+    const calculo = await cotizarEnServidor(items, body.comuna);
+    if ("error" in calculo) return fallo(calculo.error, calculo.status);
+    const { cotizacion, lineas } = calculo;
+    if (body.totalEsperado !== cotizacion.total) return fallo("El total cambió. Vuelve a calcularlo antes de pagar.", 409);
     const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
     const supabase = supabaseAdmin();
     const origen = origenCheckout(request.url);
@@ -46,10 +45,6 @@ export async function POST(request: Request) {
       nombre: body.nombre.trim(), telefono: body.telefono.trim(),
       direccion: body.direccion.trim(), comuna: body.comuna.trim(),
     };
-    const lineas = [...items].sort((a, b) => a.sku.localeCompare(b.sku)).map((item) => {
-      const producto = productoPorSku(item.sku)!;
-      return { ...item, nombre: producto.nombre, precio: producto.precio };
-    });
     const huella = createHash("sha256").update(JSON.stringify({ lineas, contacto, cotizacion })).digest("hex");
     const vence = new Date(Date.now() + 30 * 60 * 1000).toISOString();
     const { data: reserva, error } = await supabase.rpc("reservar_compra_tienda", {
@@ -58,6 +53,7 @@ export async function POST(request: Request) {
     });
     if (error) {
       if (error.message === "INVENTARIO_NO_DISPONIBLE") return fallo("Uno o más diseños se agotaron. Revisa tu carrito.", 409);
+      if (error.message === "PRECIO_CAMBIO") return fallo("El precio cambió. Vuelve a calcular el total.", 409);
       console.error("[pago] No se guardó la reserva", error.code);
       return fallo("No pudimos registrar tu pedido. No se inició ningún pago.", 503);
     }
@@ -91,7 +87,9 @@ export async function POST(request: Request) {
         statement_descriptor: "CON AMOR DE MAMA",
         notification_url: origen + "/api/pago/webhook?source_news=webhooks",
         expires: true,
+        expiration_date_from: new Date().toISOString(),
         expiration_date_to: vence,
+        payment_methods: { excluded_payment_types: [{ id: "ticket" }] },
       },
       requestOptions: { idempotencyKey: referencia },
     });

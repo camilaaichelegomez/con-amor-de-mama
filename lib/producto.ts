@@ -6,8 +6,11 @@ export function formatoCLP(monto: number) {
   return "$" + new Intl.NumberFormat("es-CL", { useGrouping: "always" }).format(monto);
 }
 
-export const TEXTO_DESPACHO = "Despacho a todo Chile por " + formatoCLP(DESPACHO_NACIONAL)
-  + ". Entrega a domicilio gratis en La Unión.";
+export function textoDespacho(despacho = DESPACHO_NACIONAL) {
+  return "Despacho a todo Chile por " + formatoCLP(despacho) + ". Entrega a domicilio gratis en La Unión.";
+}
+
+export const TEXTO_DESPACHO = textoDespacho();
 
 export const PRODUCTO = {
   nombre: "Columpio infantil ergonómico tipo sillón",
@@ -19,9 +22,13 @@ export const PRODUCTO = {
   uso: "Úsalo bajo supervisión directa de un adulto. No está diseñado para dormir.",
 };
 
-export const FICHA_COMERCIAL = [
-  PRODUCTO.nombre + " · " + formatoCLP(PRECIO_COLUMPIO) + " CLP.",
-  TEXTO_DESPACHO,
+export function fichaComercial(precio = PRECIO_COLUMPIO, despacho = DESPACHO_NACIONAL) {
+  return [
+  PRODUCTO.nombre + " · Desde " + formatoCLP(precio) + " CLP.",
+  textoDespacho(despacho),
   PRODUCTO.confeccion, PRODUCTO.materiales, PRODUCTO.incluye,
   PRODUCTO.anclaje, PRODUCTO.edad, PRODUCTO.uso,
 ].join(" ");
+}
+
+export const FICHA_COMERCIAL = fichaComercial();

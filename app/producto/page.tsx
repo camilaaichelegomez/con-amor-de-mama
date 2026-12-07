@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { cargarCatalogo, precioColumpios } from "@/lib/catalogo-servidor";
 import { catalogoConFotos } from "@/lib/fotos-catalogo";
-import { formatoCLP, PRECIO_COLUMPIO, PRODUCTO, TEXTO_DESPACHO } from "@/lib/producto";
+import { formatoCLP, PRECIO_COLUMPIO, PRODUCTO, TEXTO_DESPACHO, textoDespacho } from "@/lib/producto";
 import TonosSection from "@/components/TonosSection";
 import { Check, MessageCircle } from "lucide-react";
 import { Sparkle } from "@/components/decor";
 
 export const metadata = {
   title: "Columpio Ergonómico para bebé · Con Amor de Mamá Sur",
-  description: PRODUCTO.nombre + " · " + formatoCLP(PRECIO_COLUMPIO) + " CLP. " + TEXTO_DESPACHO,
+  description: PRODUCTO.nombre + ". Columpios artesanales y entrega a domicilio en Chile.",
 };
 
 const BENEFICIOS = [PRODUCTO.confeccion, PRODUCTO.materiales, PRODUCTO.incluye, PRODUCTO.anclaje];
@@ -26,7 +27,12 @@ const FAQ = [
   { q: "¿Hacen envíos? ¿Cuánto cuesta?", a: TEXTO_DESPACHO },
 ];
 
-export default function ProductoPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ProductoPage() {
+  const catalogo=await cargarCatalogo();
+  const precio=precioColumpios(catalogo,PRECIO_COLUMPIO);
+  const despacho=textoDespacho(catalogo?.despacho);
   return (
     <div className="mx-auto max-w-6xl px-5 py-14">
 
@@ -73,7 +79,7 @@ export default function ProductoPage() {
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <span className="font-display text-[28px] font-semibold text-pink-dark">
-              {formatoCLP(PRECIO_COLUMPIO)}
+              Desde {formatoCLP(precio)}
             </span>
             <span className="badge badge-mint">Entrega gratis en La Unión</span>
           </div>
@@ -109,7 +115,7 @@ export default function ProductoPage() {
           </div>
 
           <p className="mt-5 text-sm font-bold text-muted">
-            {TEXTO_DESPACHO}
+            {despacho}
           </p>
         </div>
       </div>
@@ -130,7 +136,7 @@ export default function ProductoPage() {
                 {f.t}
               </p>
               <p className="mt-2 font-semibold leading-relaxed text-foreground/85">
-                {f.d}
+                {f.t==="Precio y despacho" ? "Desde "+formatoCLP(precio)+" CLP. "+despacho : f.d}
               </p>
             </div>
           ))}
@@ -161,7 +167,7 @@ export default function ProductoPage() {
                   +
                 </span>
               </summary>
-              <p className="mt-3 leading-relaxed text-foreground/80">{f.a}</p>
+              <p className="mt-3 leading-relaxed text-foreground/80">{f.a===TEXTO_DESPACHO ? despacho : f.a}</p>
             </details>
           ))}
         </div>

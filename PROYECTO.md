@@ -1,5 +1,44 @@
 # Con Amor de Mamá Sur
 
+## Panel administrativo · Misión 04
+
+El panel vive en `/admin`. Su navegación incluye Resumen, Productos, Inventario, Pedidos y Configuración comercial. Usa la autenticación HTTP Basic del proyecto y verifica la autorización en las rutas de escritura. En producción se debe usar el origen HTTPS configurado. La clave de servicio de Supabase solo se carga en el servidor.
+
+### Operación
+
+- En Productos puedes crear categorías y productos, editar su descripción, activar, desactivar o archivar, y administrar variantes con un SKU permanente y precios regular y promocional. El precio vigente se aplica al catálogo, al asistente y al checkout. Un producto archivado deja de aparecer públicamente y conserva sus fotos, variantes y pedidos.
+- Carga fotografías desde el campo de archivos del producto guardado. La primera imagen es la principal. Puedes moverlas o reemplazarlas. Se conserva la proporción y se optimiza una copia JPEG de hasta 1.600 píxeles por lado, sin ampliar imágenes pequeñas. El servidor retira los metadatos de las copias. Si el decodificador no admite una foto HEIC, carga una copia JPEG.
+- En Inventario elige una variante y registra un ajuste, el agotamiento o una venta externa. Cada operación guarda el canal, motivo, fecha y cambios de unidades. Puedes fijar el umbral de alerta y consultar los 100 movimientos recientes. El historial completo permanece en la base.
+- El inventario separa unidades disponibles, reservadas y vendidas. Checkout y ajustes manuales comparten el mismo saldo y son atómicos. Los pedidos conservan los nombres e importes del momento de la compra. Se mantienen el panel de pedidos y la exportación CSV.
+- Configuración comercial modifica la tarifa para el despacho nacional de una unidad. La entrega en La Unión sigue siendo gratuita. El despacho nacional de varias unidades queda bloqueado, incluso si hay una variable antigua de modalidad.
+
+### Reservas vencidas
+
+En Inventario, el botón **Verificar en Mercado Pago** consulta los pagos de la referencia y exige resultados completos. Un pago aprobado se aplica con idempotencia. Los pagos pendientes, las respuestas incompletas y los estados dudosos conservan la reserva. El stock de una reserva que tuvo un pago aprobado no se repone automáticamente.
+
+La liberación exige el vencimiento de la preferencia cuando hay una registrada, 24 horas de margen y dos verificaciones sin pagos activos separadas por al menos una hora. La revisión se inicia desde el panel. Un pago aprobado tardío debita unidades disponibles solo si alcanzan para todo el pedido. Si ya se vendieron, la reserva pasa a revisión y queda registrada sin saldo negativo.
+
+[API de preferencias y búsqueda de pagos](https://www.mercadopago.cl/developers/en/reference/online-payments/checkout-pro-preferences/overview)
+
+### Migraciones e imágenes
+
+Para un entorno aislado nuevo, aplica `supabase-pedidos.sql`, `supabase-navidad-2026.sql` y las migraciones de `supabase/migrations/` en orden. Conservan los pedidos y saldos previos; no cargan cantidades iniciales. El bucket `catalogo-tienda-v4` es privado. Una política restrictiva bloquea operaciones directas de `anon` y `authenticated`. El servidor permite leer fotos de productos publicados y autoriza fotos privadas para el panel.
+
+[Políticas de Supabase Storage](https://supabase.com/docs/guides/storage/security/access-control)
+
+### Validación y vista local
+
+La prueba usa PostgreSQL en memoria, un doble local de Supabase Storage y un doble de Mercado Pago. Las pruebas ejercitan el navegador móvil, creación y edición, promociones, fotos, ajustes y ventas externas, la última unidad bajo solicitudes concurrentes, conciliación, permisos y pedidos históricos. No se conectaron servicios de producción.
+
+La vista previa usa una base local persistente separada y archivos locales para las fotos que se suban desde ese panel. Parte con los productos del proyecto y sin cantidades ficticias. En la vista previa, Mercado Pago está desactivado. Las bitácoras, los scripts de prueba y los datos locales están en `.git/admin-tienda-v4/`.
+
+Siguen pendientes la incorporación de las fotos y existencias reales, la confirmación del despacho de varias unidades y una validación con Supabase Storage y Checkout Pro de prueba antes de habilitar ventas.
+
+
+## Historial de la Misión 03
+
+Las secciones siguientes registran el estado al terminar la fase comercial anterior.
+
 ## Navidad 2026
 
 `navidad-2026` parte del commit de recuperación `0c59e8b5e0d72880fb682b9e27a1e4a82279e13b`. Ese commit está respaldado en `recuperacion-vercel` en GitHub. Los cambios comerciales de Navidad se revisan localmente. [Respaldo de la recuperación](https://github.com/camilaaichelegomez/con-amor-de-mama/tree/recuperacion-vercel)

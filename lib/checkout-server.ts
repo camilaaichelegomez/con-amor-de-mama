@@ -1,11 +1,28 @@
-import { cotizarCompra, type ItemCarrito } from "@/lib/compra";
+import { cargarCatalogo } from "@/lib/catalogo-servidor";
+import { cantidadTotal, esLaUnion, type Cotizacion, type ItemCarrito } from "@/lib/compra";
+import { MONEDA } from "@/lib/producto";
 
 export const MENSAJE_DESPACHO_PENDIENTE =
   "Para despachar varias unidades fuera de La Unión, consulta el costo por WhatsApp antes de pagar.";
 
-export function cotizarEnServidor(items: ItemCarrito[], comuna: string) {
-  const modo = process.env.DESPACHO_MULTIPLE;
-  return cotizarCompra(items, comuna, modo === "pedido" || modo === "unidad" ? modo : undefined);
+interface Linea extends ItemCarrito { nombre: string; precio: number }
+type Resultado = { cotizacion: Cotizacion; lineas: Linea[] } | { error: string; status: number };
+
+export async function cotizarEnServidor(items: ItemCarrito[], comuna: string): Promise<Resultado> {
+  const local = esLaUnion(comuna);
+  if (!local && cantidadTotal(items)>1) return { error: MENSAJE_DESPACHO_PENDIENTE, status: 409 };
+  const catalogo = await cargarCatalogo();
+  if (!catalogo) return { error: "El catálogo de compra no está disponible en este momento.", status: 503 };
+  const lineas: Linea[] = [];
+  for (const item of items) {
+    const variante = catalogo.productos.find((producto) => producto.sku === item.sku);
+    if (!variante) return { error: "Hay un producto que ya no está publicado. Revisa tu carrito.", status: 409 };
+    lineas.push({ ...item, precio: variante.precio, nombre: variante.nombre });
+  }
+  lineas.sort((a, b) => a.sku.localeCompare(b.sku));
+  const subtotal = lineas.reduce((monto, linea) => monto + linea.precio * linea.cantidad, 0);
+  const despacho = local ? 0 : catalogo.despacho;
+  return { cotizacion: { subtotal, despacho, total: subtotal + despacho, moneda: MONEDA }, lineas };
 }
 
 export function esTexto(val: unknown, max: number): val is string {
