@@ -5,11 +5,18 @@ import { embedConsulta } from "./embed-local";
 
 const DIM = 384; // multilingual-e5-small
 
+// Variables de entorno pegadas manualmente a veces traen un BOM invisible
+// (U+FEFF) al inicio, lo que rompe los headers HTTP del cliente de Supabase
+// con un error críptico. Lo limpiamos siempre, por si vuelve a pasar.
+function limpiar(v: string | undefined): string | undefined {
+  return v?.replace(/^﻿/, "").trim() || undefined;
+}
+
 let sb: SupabaseClient | null | undefined;
 function supa(): SupabaseClient | null {
   if (sb !== undefined) return sb;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_KEY;
+  const url = limpiar(process.env.SUPABASE_URL);
+  const key = limpiar(process.env.SUPABASE_ANON_KEY) || limpiar(process.env.SUPABASE_SERVICE_KEY);
   sb = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
   return sb;
 }

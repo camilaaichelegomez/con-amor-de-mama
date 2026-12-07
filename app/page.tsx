@@ -152,10 +152,11 @@ export default function Home() {
                 Hecho con las manos, pensado con el corazón
               </h2>
               <p className="mt-4 leading-relaxed text-foreground/80">
-                Cada columpio lo coso yo misma, aquí en La Unión. Empecé
-                haciéndolos para mi propia hija y vi cómo la calma del balanceo
-                la transformaba. Hoy los hago para miles de bebés en todo Chile,
-                con el mismo cuidado de siempre.
+                Cada columpio lo confecciono yo misma, aquí en La Unión: corto
+                y lijo la madera, y coso cada tela a mano. El emprendimiento
+                nació por mi sobrino, viendo cómo la calma del balanceo lo
+                transformaba. Hoy hago columpios para miles de bebés en todo
+                Chile, con el mismo cuidado de siempre.
               </p>
               <Link href="/producto" className="btn-primary mt-7">
                 Conocer el columpio

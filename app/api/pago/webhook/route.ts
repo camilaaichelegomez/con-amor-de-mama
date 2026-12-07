@@ -1,12 +1,13 @@
 import { MercadoPagoConfig, Payment } from "mercadopago";
 import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 /**
  * Mercado Pago llama aquí cuando el estado de un pago cambia.
- * No hay base de datos de pedidos: el panel de Mercado Pago
- * (https://www.mercadopago.cl/activities) ya muestra cada venta con el
- * nombre del diseño. Este webhook solo confirma recepción y deja registro
- * en los logs del servidor para revisar si algo falla.
+ * Actualiza la tabla `pedidos` (guardada al crear la preferencia) con el
+ * estado final del pago, usando external_reference para saber cuál es.
+ * El panel de Mercado Pago (mercadopago.cl/activities) sigue siendo la
+ * fuente de verdad del dinero; esta tabla solo agrega los datos de envío.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -19,8 +20,17 @@ export async function POST(request: NextRequest) {
         const client = new MercadoPagoConfig({ accessToken });
         const pago = await new Payment(client).get({ id: paymentId });
         console.log(
-          `[pago/webhook] pago ${paymentId}: estado=${pago.status} item=${pago.additional_info?.items?.[0]?.title}`
+          `[pago/webhook] pago ${paymentId}: estado=${pago.status} ref=${pago.external_reference}`
         );
+
+        const supabase = supabaseAdmin();
+        if (supabase && pago.external_reference) {
+          const { error } = await supabase
+            .from("pedidos")
+            .update({ estado: pago.status, payment_id: String(pago.id) })
+            .eq("referencia", pago.external_reference);
+          if (error) console.error("[pago/webhook] supabase update:", error.message);
+        }
       }
     }
 

@@ -1,6 +1,10 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { buscarContexto } from "@/lib/rag";
+
+function limpiar(v: string | undefined): string | undefined {
+  return v?.replace(/^﻿/, "").trim() || undefined;
+}
 
 const SYSTEM_PROMPT = `Eres la asistente de crianza de "Con Amor de Mamá Sur", una marca chilena de columpios ergonómicos artesanales para bebés, de La Unión, en el sur de Chile.
 
@@ -33,10 +37,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Pregunta requerida" }, { status: 400 });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    const credentialsJson = limpiar(process.env.GOOGLE_VERTEX_CREDENTIALS);
+    if (!credentialsJson) {
       return NextResponse.json(
-        { error: "La asistente no está configurada (falta la API key)." },
+        { error: "La asistente no está configurada (faltan credenciales de Vertex AI)." },
+        { status: 500 }
+      );
+    }
+
+    let credentials;
+    try {
+      credentials = JSON.parse(credentialsJson);
+    } catch {
+      return NextResponse.json(
+        { error: "La asistente no está configurada (credenciales de Vertex AI inválidas)." },
+        { status: 500 }
+      );
+    }
+
+    // El ID del proyecto viene dentro de la misma clave de servicio; la región
+    // se puede fijar aparte si hace falta, si no usamos una por defecto.
+    const project = limpiar(process.env.GOOGLE_VERTEX_PROJECT_ID) || credentials.project_id;
+    const location = limpiar(process.env.GOOGLE_VERTEX_LOCATION) || "us-central1";
+    if (!project) {
+      return NextResponse.json(
+        { error: "La asistente no está configurada (falta el ID del proyecto)." },
         { status: 500 }
       );
     }
@@ -66,11 +91,12 @@ export async function POST(request: NextRequest) {
       ? `CONTEXTO:\n\n${partes.join("\n\n========\n\n")}`
       : `CONTEXTO: (no se encontró material muy relevante; responde con conocimiento general seguro de crianza y, si corresponde, sugiere consultar a un profesional).`;
 
-    // 2) Generar respuesta con Gemini
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: SYSTEM_PROMPT,
+    // 2) Generar respuesta con Gemini vía Vertex AI
+    const ai = new GoogleGenAI({
+      vertexai: true,
+      project,
+      location,
+      googleAuthOptions: { credentials },
     });
 
     const safeHistory: HistoryItem[] = Array.isArray(history)
@@ -87,10 +113,14 @@ export async function POST(request: NextRequest) {
           .slice(-8)
       : [];
 
-    const chat = model.startChat({ history: safeHistory });
+    const chat = ai.chats.create({
+      model: "gemini-2.5-flash",
+      config: { systemInstruction: SYSTEM_PROMPT },
+      history: safeHistory,
+    });
     const prompt = `${contextoBloque}\n\nPREGUNTA DE LA MAMÁ:\n${question}`;
-    const result = await chat.sendMessage(prompt);
-    const answer = result.response.text();
+    const result = await chat.sendMessage({ message: prompt });
+    const answer = result.text ?? "";
 
     return NextResponse.json({
       answer,

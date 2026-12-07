@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { HeartBubble, Sparkle } from "@/components/decor";
+import CartButton from "@/components/CartButton";
 
 const LINKS = [
   { href: "/", label: "Inicio" },
@@ -47,16 +48,20 @@ export default function Navbar() {
           <Link href="/producto" className="btn-primary btn-sm">
             Comprar
           </Link>
+          <CartButton />
         </div>
 
-        <button
-          className="flex h-11 w-11 items-center justify-center rounded-full text-foreground md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={open}
-        >
-          {open ? <X size={26} /> : <Menu size={26} />}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <CartButton />
+          <button
+            className="flex h-11 w-11 items-center justify-center rounded-full text-foreground"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={open}
+          >
+            {open ? <X size={26} /> : <Menu size={26} />}
+          </button>
+        </div>
       </nav>
 
       {open && (

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
 import { Sparkle } from "@/components/decor";
-import BotonPagar from "@/components/BotonPagar";
+import { useCart } from "@/lib/cart-context";
 import { PRECIO_COLUMPIO } from "@/lib/producto";
 
 const WSP = "56937661841";
@@ -30,6 +31,14 @@ const TONOS: Tono[] = [
 
 function TonoCard({ t, index }: { t: Tono; index: number }) {
   const [hover, setHover] = useState(false);
+  const { agregar, enCarrito } = useCart();
+  const yaEnCarrito = enCarrito(t.nombre);
+
+  function handleAgregar() {
+    if (yaEnCarrito) return;
+    agregar(t.nombre);
+  }
+
   return (
     <div
       className={`sticker-card overflow-hidden ${
@@ -70,7 +79,15 @@ function TonoCard({ t, index }: { t: Tono; index: number }) {
             >
               Lo quiero
             </a>
-            <BotonPagar diseno={t.nombre} />
+            <button
+              type="button"
+              onClick={handleAgregar}
+              disabled={yaEnCarrito}
+              className="btn-secondary w-full !px-4 !py-2 !text-[15px] disabled:opacity-60 sm:w-auto sm:shrink-0"
+            >
+              <ShoppingBag size={16} />
+              {yaEnCarrito ? "Ya está en tu carrito" : "Agregar al carrito"}
+            </button>
           </div>
         )}
       </div>
@@ -89,8 +106,8 @@ export default function TonosSection() {
       </h2>
       <p className="mt-3 max-w-lg text-foreground/75">
         Cada columpio viene en distintos diseños, todos cosidos a mano, a{" "}
-        {PRECIO_COLUMPIO.toLocaleString("es-CL")} con envío gratis. Pasa el
-        cursor sobre cada uno para ver otro ángulo.
+        {PRECIO_COLUMPIO.toLocaleString("es-CL")} con envío gratis. ¿Vas a llevar
+        más de uno? Agrégalos al carrito y paga todos juntos.
       </p>
 
       <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">

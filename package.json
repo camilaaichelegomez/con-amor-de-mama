@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "indexar": "node scripts/indexar.mjs",
@@ -14,7 +14,7 @@
     "subir-indice": "node scripts/subir-desde-indice.mjs"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^2.10.0",
     "@huggingface/transformers": "^4.2.0",
     "@supabase/supabase-js": "^2.108.2",
     "gray-matter": "^4.0.3",

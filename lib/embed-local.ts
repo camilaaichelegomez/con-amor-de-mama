@@ -4,15 +4,7 @@
  * En Vercel, el modelo se descarga a /tmp/hf_cache y persiste entre invocaciones
  * de la misma instancia Lambda.
  */
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { pipeline, env } = require("@huggingface/transformers");
-
 const MODEL = "Xenova/multilingual-e5-small";
-
-// En Vercel usar /tmp como caché (512 MB disponibles, persiste en la instancia)
-if (process.env.VERCEL) {
-  env.cacheDir = "/tmp/hf_cache";
-}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _pipe: any = null;
@@ -20,6 +12,15 @@ let _pipe: any = null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getPipe(): Promise<any> {
   if (!_pipe) {
+    // Carga perezosa: si el paquete o el modelo fallan al cargar en el
+    // entorno serverless, que el error llegue como excepción normal al
+    // route handler (y su try/catch), en vez de tumbar el módulo entero
+    // al importarlo (lo que Next.js muestra como su página 500 genérica).
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { pipeline, env } = require("@huggingface/transformers");
+    if (process.env.VERCEL) {
+      env.cacheDir = "/tmp/hf_cache";
+    }
     _pipe = await pipeline("feature-extraction", MODEL, { dtype: "q8" });
   }
   return _pipe;
