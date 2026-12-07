@@ -17,7 +17,7 @@ function limpiar(v: string | undefined): string | undefined {
 export function supabaseAdmin(): SupabaseClient | null {
   if (cliente !== undefined) return cliente;
   const url = limpiar(process.env.SUPABASE_URL);
-  const key = limpiar(process.env.SUPABASE_SERVICE_KEY);
+  const key = limpiar(process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY);
   cliente = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
   return cliente;
 }

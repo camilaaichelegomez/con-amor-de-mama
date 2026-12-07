@@ -20,6 +20,7 @@ function checkoutSeguro(value: string | null | undefined) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.PRUEBAS_PRIVADAS==="1") return fallo("Los pagos están desactivados en este entorno de pruebas.",403);
   const body = await request.json().catch(() => null);
   const items = leerCarrito(body?.items);
   if (!items || typeof body?.referencia !== "string" || !UUID.test(body.referencia)

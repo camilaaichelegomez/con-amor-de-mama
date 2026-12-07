@@ -111,3 +111,17 @@ El respaldo de GitHub se limitó a `recuperacion-vercel`. Antes del respaldo se 
 ## Procedencia
 
 La versión anterior se recuperó del despliegue `dpl_835CMB3FUAkGZQHWSW29cHtVJwJk`, asociado al SHA `49b887c319e4fcaf8231055123f925039c801696`. Los 132 archivos originales se verificaron por SHA-1. El manifiesto y los originales modificados durante aquella recuperación siguen en `.git/recuperacion-vercel/`. [Despliegue publicado](https://vercel.com/camilaaichelegomezs-projects/conamordemamasur/835CMB3FUAkGZQHWSW29cHtVJwJk)
+
+## Revisión móvil
+
+En `/admin?tab=productos`, pulsa **Crear producto** y luego **Guardar borrador**. Puedes cerrar la ficha y retomarla desde **Buscar o editar productos**. El borrador queda fuera del catálogo. Una vez guardado puedes añadir fotos y ajustar el stock desde la misma ficha. **Publicar en la tienda** activa el producto después de guardar sus cambios.
+
+**Galería** admite varias imágenes. **Cámara** solicita la cámara trasera cuando el navegador del teléfono admite captura directa. Puedes añadir fotos después de guardar el borrador. Antes de enviar, las fotos grandes se reducen en el dispositivo cuando son compatibles; el servidor vuelve a limitar sus dimensiones sin deformarlas. Si una copia HEIC no se puede procesar, el panel indica que se elija una copia JPEG. La carga es secuencial, muestra el progreso y permite reintentar únicamente las fotos pendientes.
+
+### Vista privada de revisión
+
+El proyecto de Vercel `conamordemama-pruebas-movil` está separado de la tienda publicada. En Vercel Preview se configura `PRUEBAS_PRIVADAS=1` y una contraseña `ADMIN_PASSWORD` propia. Ese modo exige autenticación también para la vista pública del catálogo y sus imágenes, evita la indexación y desactiva las rutas de pago y conciliación con Mercado Pago.
+
+Las migraciones se aplican únicamente en la instancia nueva de Supabase, con su bucket privado para imágenes. El servidor admite `SUPABASE_SERVICE_KEY` y el nombre `SUPABASE_SERVICE_ROLE_KEY` de la integración nativa. La cuenta Preview no comparte pedidos, inventario, imágenes ni credenciales con producción. Los comandos de preparación se guardan en `.git/mobile-preview-v5/`.
+
+Se verificó el flujo de borrador, carga múltiple, cámara por selector simulado, stock, publicación y tienda con un navegador de 390 píxeles y latencia simulada. La apertura de la cámara y el acceso desde la red celular se comprueban posteriormente en un teléfono real.

@@ -5,6 +5,7 @@ import { aplicarPago, clienteMercadoPago } from "@/lib/pagos-tienda";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export async function POST(request: Request) {
+  if (process.env.PRUEBAS_PRIVADAS==="1") return new NextResponse(null,{status:403});
   const secreto = process.env.MERCADOPAGO_WEBHOOK_SECRET;
   if (!secreto) return new NextResponse(null, { status: 503 });
 

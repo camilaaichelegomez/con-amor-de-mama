@@ -20,10 +20,18 @@ export async function POST(request: Request) {
   const foto = datos?.get("foto");
   const producto = datos?.get("producto");
   const reemplazo = datos?.get("reemplazo");
+  const idCliente = datos?.get("id");
   if (!(foto instanceof File) || !foto.size || foto.size > MAX_ARCHIVO
     || typeof producto !== "string" || !UUID.test(producto)
+    || (idCliente != null && (typeof idCliente !== "string" || !UUID.test(idCliente)))
     || (reemplazo !== null && (typeof reemplazo !== "string" || !UUID.test(reemplazo)))) {
     return fallo("Elige una fotografía válida de hasta 4 MB.",400);
+  }
+
+  if (!reemplazo && typeof idCliente === "string") {
+    const { data: anterior, error } = await supabase.from("fotos_tienda").select("producto_id").eq("id",idCliente).maybeSingle();
+    if (error) return fallo("No pudimos comprobar el estado de la carga. Reintenta.",503);
+    if (anterior) return anterior.producto_id===producto ? NextResponse.json({id:idCliente}) : fallo("La carga corresponde a otro producto.",409);
   }
 
   let optimizada: Buffer;
@@ -40,7 +48,7 @@ export async function POST(request: Request) {
   }
   const { data: existe, error: consulta } = await supabase.from("productos_tienda").select("id").eq("id",producto).maybeSingle();
   if (consulta || !existe) return fallo("Guarda el producto antes de subir fotos.",404);
-  const id = typeof reemplazo === "string" ? reemplazo : randomUUID();
+  const id = typeof reemplazo === "string" ? reemplazo : typeof idCliente === "string" ? idCliente : randomUUID();
   const objeto = producto + "/" + id + "/" + randomUUID() + ".jpg";
   const bucket = supabase.storage.from(BUCKET_FOTOS);
   const { error: subida } = await bucket.upload(objeto,optimizada,{contentType:"image/jpeg",upsert:false});
@@ -49,8 +57,9 @@ export async function POST(request: Request) {
     p_producto: producto, p_foto: id, p_objeto: objeto, p_reemplazo: typeof reemplazo === "string",
   });
   if (error) {
-    const comprobacion = await supabase.from("fotos_tienda").select("objeto").eq("id",id).maybeSingle();
+    const comprobacion = await supabase.from("fotos_tienda").select("objeto,producto_id").eq("id",id).maybeSingle();
     if (!comprobacion.error && comprobacion.data?.objeto !== objeto) await bucket.remove([objeto]);
+    if (!reemplazo && comprobacion.data?.producto_id===producto) return NextResponse.json({ id });
     return fallo("No pudimos guardar la foto en el producto. El producto admite hasta 12 fotografías.",409);
   }
   if (typeof anterior === "string") await bucket.remove([anterior]);

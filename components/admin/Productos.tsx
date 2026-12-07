@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { formatoCLP, PRECIO_COLUMPIO } from "@/lib/producto";
 import { ESTADOS, boton, campo, tarjeta, type Categoria, type Ejecutar, type Producto } from "./datos";
 import FotosProducto from "./FotosProducto";
+import StockProducto from "./StockProducto";
 
 interface VarianteEditable {sku:string|null;nombre:string;precio:string;promocion:string;activa:boolean}
 const nueva = (): VarianteEditable => ({sku:null,nombre:"Única",precio:String(PRECIO_COLUMPIO),promocion:"",activa:true});
@@ -27,15 +28,17 @@ function Editor({ producto, categorias, ejecutar, seleccionar }: {
 
   async function guardar(evento:FormEvent) {
     evento.preventDefault();
+    const publicar = (evento.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="publicar";
+    const estadoGuardado = publicar ? "activo" : producto ? estado : "borrador";
     const esNueva = categoria === "nueva";
     const categoriaNombre = esNueva ? categoriaNueva.trim() : categorias.find((c) => c.slug===categoria)?.nombre;
     const slug = esNueva ? categoriaNueva.trim().normalize("NFD").replace(/\p{M}/gu,"")
       .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) : categoria;
     setOcupado(true);
     const resultado = await ejecutar({accion:"producto",producto:{
-      id:producto?.id ?? null,nombre:nombre.trim(),descripcion,categoria:slug,categoriaNombre,estado,
+      id:producto?.id ?? null,nombre:nombre.trim(),descripcion,categoria:slug,categoriaNombre,estado:estadoGuardado,
       variantes:variantes.map((v) => ({...v,precio:Number(v.precio),promocion:v.promocion ? Number(v.promocion) : null})),
-    }},"Producto guardado.");
+    }},publicar ? "Producto publicado." : producto ? "Producto guardado." : "Borrador guardado.");
     setOcupado(false);
     if (typeof resultado?.id === "string") seleccionar(resultado.id);
   }
@@ -51,9 +54,9 @@ function Editor({ producto, categorias, ejecutar, seleccionar }: {
             {categorias.map((c)=><option key={c.slug} value={c.slug}>{c.nombre}</option>)}
             <option value="nueva">Crear categoría</option>
           </select></label>
-          <label className="grid gap-1 font-semibold">Publicación<select aria-label="Publicación" className={campo} value={estado} onChange={(e)=>setEstado(e.target.value as Producto["estado"])}>
+          {producto && <label className="grid gap-1 font-semibold">Publicación<select aria-label="Publicación" className={campo} value={estado} onChange={(e)=>setEstado(e.target.value as Producto["estado"])}>
             {Object.entries(ESTADOS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
-          </select></label>
+          </select></label>}
         </div>
         {categoria==="nueva" && <label className="grid gap-1 font-semibold">Nombre de la categoría<input className={campo} required maxLength={70} value={categoriaNueva} onChange={(e)=>setCategoriaNueva(e.target.value)}/></label>}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -76,7 +79,11 @@ function Editor({ producto, categorias, ejecutar, seleccionar }: {
             </div>
           </div>
         ))}
-        <button type="submit" className="btn-primary min-h-11 w-full">{ocupado ? "Guardando…" : "Guardar producto"}</button>
+        {!producto && <p className="text-sm text-muted">Guarda primero el borrador. Después podrás agregar fotos y stock.</p>}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button type="submit" value="guardar" className="btn-primary min-h-12 w-full">{ocupado ? "Guardando…" : producto ? "Guardar producto" : "Guardar borrador"}</button>
+          {producto && producto.estado!=="activo" && <button type="submit" value="publicar" className="btn-secondary min-h-12 w-full">Publicar en la tienda</button>}
+        </div>
       </fieldset>
     </form>
   );
@@ -94,7 +101,10 @@ export default function Productos({ productos, categorias, ejecutar, refrescar, 
   return (
     <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
       <section className={tarjeta+" grid gap-3"}>
-        <button type="button" className="btn-primary min-h-11" onClick={()=>seleccionar("nuevo")}>Crear producto</button>
+        <button type="button" className="btn-primary min-h-12" onClick={()=>seleccionar("nuevo")}>Crear producto</button>
+        <details className="grid gap-3">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Buscar o editar productos</summary>
+          <div className="grid gap-3">
         <label className="grid gap-1 text-sm font-semibold">Buscar producto<input type="search" className={campo} value={busqueda} onChange={(e)=>setBusqueda(e.target.value)}/></label>
         <label className="grid gap-1 text-sm font-semibold">Filtrar por estado<select aria-label="Filtrar por estado" className={campo} value={filtro} onChange={(e)=>setFiltro(e.target.value)}>
           <option value="vigentes">Sin archivar</option><option value="todos">Todos</option>
@@ -109,10 +119,18 @@ export default function Productos({ productos, categorias, ejecutar, refrescar, 
           </button></li>)}
         </ul>
         {!visibles.length && <p className="text-sm text-muted">No hay productos con este filtro.</p>}
+          </div>
+        </details>
       </section>
       <div className="grid min-w-0 gap-4">
+        {producto && <nav aria-label="Acciones del producto" className="flex flex-wrap gap-2">
+          <a href="#fotos-producto" className={boton}>Fotos</a>
+          <a href="#stock-producto" className={boton}>Stock</a>
+          <a href="/producto#tonos" target="_blank" rel="noopener" className={boton}>Ver en la tienda</a>
+        </nav>}
         <Editor key={producto ? producto.id+producto.actualizado : "nuevo"} producto={producto} categorias={categorias} ejecutar={ejecutar} seleccionar={seleccionar}/>
         {producto && <FotosProducto key={producto.id} producto={producto} ejecutar={ejecutar} refrescar={refrescar} aviso={aviso}/>}
+        {producto && <StockProducto producto={producto} ejecutar={ejecutar}/>}
       </div>
     </div>
   );

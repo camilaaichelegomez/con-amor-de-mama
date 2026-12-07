@@ -73,6 +73,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: true });
       }
       case "conciliar": {
+        if (process.env.PRUEBAS_PRIVADAS==="1") return fallo("Las operaciones con Mercado Pago están desactivadas en pruebas.",403);
         if (!uuid(body.referencia)) return fallo("Escribe una referencia válida.");
         const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
         if (!token) return fallo("Configura Mercado Pago para verificar esta reserva.", 503);
