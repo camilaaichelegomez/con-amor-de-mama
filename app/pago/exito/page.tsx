@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sparkle, HeartBubble } from "@/components/decor";
 
-export const metadata = { title: "¡Pago exitoso! · Con Amor de Mamá Sur" };
+export const metadata = { title: "Confirmación de pago · Con Amor de Mamá Sur" };
 
 export default function PagoExitoPage() {
   return (
@@ -13,11 +13,10 @@ export default function PagoExitoPage() {
           <HeartBubble size={40} className="text-pink-dark" />
         </div>
         <h1 className="mt-6 font-display text-3xl font-semibold md:text-4xl">
-          ¡Tu pago se realizó con éxito!
+          Estamos verificando tu pago
         </h1>
         <p className="mt-4 font-semibold text-foreground/80">
-          Gracias por confiar en nosotras. Vamos a coser tu columpio con mucho
-          cariño y te contactaremos por WhatsApp para coordinar el envío.
+          Cuando Mercado Pago confirme la operación, te contactaremos por WhatsApp para coordinar la entrega.
         </p>
         <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <a

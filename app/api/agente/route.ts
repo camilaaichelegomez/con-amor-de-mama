@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { buscarContexto } from "@/lib/rag";
+import { FICHA_COMERCIAL } from "@/lib/producto";
+import { respuestaComercial } from "@/lib/respuesta-comercial";
 
 function limpiar(v: string | undefined): string | undefined {
   return v?.replace(/^﻿/, "").trim() || undefined;
@@ -21,7 +23,7 @@ REGLAS IMPORTANTES:
 4. NUNCA des diagnósticos médicos. Ante síntomas, fiebre, dolor, señales de alarma o decisiones de salud, recomienda con cariño consultar al pediatra, matrona o profesional de salud. Tú acompañas, no reemplazas a un profesional.
 5. Sé concreta y práctica, pero breve: 2 o 3 párrafos cortos como máximo.
 6. Si no sabes o el contexto no alcanza, dilo con honestidad en vez de inventar.
-7. Recuerda que el columpio acompaña la calma y el descanso supervisado del día; para el sueño nocturno largo, la superficie firme (cuna) es lo recomendado.`;
+7. La ficha vigente es la autoridad sobre condiciones comerciales y uso del columpio. No inventes stock, peso máximo, certificaciones ni modalidad de despacho para varias unidades.`;
 
 type GeminiRole = "user" | "model";
 interface HistoryItem {
@@ -33,9 +35,12 @@ export async function POST(request: NextRequest) {
   try {
     const { question, history } = await request.json();
 
-    if (!question?.trim()) {
+    if (typeof question !== "string" || !question.trim()) {
       return NextResponse.json({ error: "Pregunta requerida" }, { status: 400 });
     }
+
+    const comercial = respuestaComercial(question);
+    if (comercial) return NextResponse.json({ answer: comercial, fuentes: [], estudios: [] });
 
     const credentialsJson = limpiar(process.env.GOOGLE_VERTEX_CREDENTIALS);
     if (!credentialsJson) {
@@ -115,7 +120,7 @@ export async function POST(request: NextRequest) {
 
     const chat = ai.chats.create({
       model: "gemini-2.5-flash",
-      config: { systemInstruction: SYSTEM_PROMPT },
+      config: { systemInstruction: SYSTEM_PROMPT + "\n\nFICHA VIGENTE:\n" + FICHA_COMERCIAL },
       history: safeHistory,
     });
     const prompt = `${contextoBloque}\n\nPREGUNTA DE LA MAMÁ:\n${question}`;

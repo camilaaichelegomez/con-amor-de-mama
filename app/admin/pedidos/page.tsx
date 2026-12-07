@@ -1,4 +1,8 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { respuestaAdmin } from "@/lib/admin-auth";
+import { formatoCLP } from "@/lib/producto";
 
 export const metadata = { title: "Pedidos · Panel privado" };
 export const dynamic = "force-dynamic";
@@ -14,6 +18,7 @@ interface Pedido {
   comuna: string;
   estado: string;
   monto: number | null;
+  despacho?: number;
   created_at: string;
 }
 
@@ -32,6 +37,7 @@ function badgeClase(estado: string) {
 }
 
 export default async function PedidosAdminPage() {
+  if (respuestaAdmin(await headers())) notFound();
   const supabase = supabaseAdmin();
   if (!supabase) {
     return (
@@ -75,7 +81,7 @@ export default async function PedidosAdminPage() {
 
       {error && (
         <p className="mt-6 font-semibold text-pink-dark">
-          Error leyendo pedidos: {error.message}
+          No pudimos leer los pedidos.
         </p>
       )}
 
@@ -124,11 +130,9 @@ export default async function PedidosAdminPage() {
                 {p.direccion}, {p.comuna}
               </p>
               {p.monto != null && (
-                <p>
-                  <span className="text-muted">Monto: </span>$
-                  {p.monto.toLocaleString("es-CL")}
-                </p>
+                <p><span className="text-muted">Productos </span>{formatoCLP(p.monto)}</p>
               )}
+              {!!p.despacho && <p><span className="text-muted">Despacho </span>{formatoCLP(p.despacho)}</p>}
             </div>
           </div>
         ))}

@@ -1,128 +1,112 @@
-import { randomUUID } from "crypto";
+import { createHash } from "node:crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
-import { NextRequest, NextResponse } from "next/server";
-import { NOMBRES_DISENO, PRECIO_COLUMPIO } from "@/lib/producto";
+import { NextResponse } from "next/server";
+import { productoPorSku } from "@/lib/catalogo";
+import { leerCarrito } from "@/lib/compra";
+import { cotizarEnServidor, esTexto, MENSAJE_DESPACHO_PENDIENTE, origenCheckout } from "@/lib/checkout-server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-const NOMBRES_VALIDOS: readonly string[] = NOMBRES_DISENO;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const fallo = (error: string, status: number) => NextResponse.json({ error }, { status });
 
-function textoValido(v: unknown, max: number): v is string {
-  return typeof v === "string" && v.trim().length > 0 && v.trim().length <= max;
-}
-
-interface ItemCarrito {
-  diseno: string;
-  cantidad: number;
-}
-
-function itemValido(v: unknown): v is ItemCarrito {
-  if (!v || typeof v !== "object") return false;
-  const item = v as Record<string, unknown>;
-  // Cada diseño es una pieza única cosida a mano: solo 1 unidad por diseño.
-  return (
-    typeof item.diseno === "string" &&
-    NOMBRES_VALIDOS.includes(item.diseno) &&
-    item.cantidad === 1
-  );
-}
-
-function itemsValidos(v: unknown): v is ItemCarrito[] {
-  if (!Array.isArray(v) || v.length === 0 || v.length > 20 || !v.every(itemValido)) {
-    return false;
+function checkoutSeguro(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const { protocol, hostname, username, password } = new URL(value);
+    const dominio = /(^|\.)mercadopago\.(cl|com)$/.test(hostname);
+    return protocol === "https:" && dominio && !username && !password ? value : null;
+  } catch {
+    return null;
   }
-  const disenos = (v as ItemCarrito[]).map((i) => i.diseno);
-  return new Set(disenos).size === disenos.length;
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null);
+  const items = leerCarrito(body?.items);
+  if (!items || typeof body?.referencia !== "string" || !UUID.test(body.referencia)
+    || !esTexto(body.nombre, 100) || !esTexto(body.telefono, 20)
+    || !esTexto(body.direccion, 150) || !esTexto(body.comuna, 80)) {
+    return fallo("Revisa los datos de envío y los productos del carrito.", 400);
+  }
+
+  const cotizacion = cotizarEnServidor(items, body.comuna);
+  if (!cotizacion) return fallo(MENSAJE_DESPACHO_PENDIENTE, 409);
+  if (body.totalEsperado !== cotizacion.total) return fallo("El total cambió. Vuelve a calcular el total antes de pagar.", 409);
+
   try {
     const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
-    if (!accessToken) {
-      return NextResponse.json(
-        { error: "El pago en línea no está configurado todavía." },
-        { status: 500 }
-      );
-    }
-
-    const { items, nombre, telefono, direccion, comuna } = await request.json();
-    if (!itemsValidos(items)) {
-      return NextResponse.json({ error: "Carrito no válido" }, { status: 400 });
-    }
-    if (
-      !textoValido(nombre, 100) ||
-      !textoValido(telefono, 20) ||
-      !textoValido(direccion, 150) ||
-      !textoValido(comuna, 80)
-    ) {
-      return NextResponse.json(
-        { error: "Faltan datos de contacto o envío" },
-        { status: 400 }
-      );
-    }
-
-    const referencia = randomUUID();
-
-    // Guardamos el pedido ANTES de crear el pago, para no perder los datos
-    // de envío aunque la clienta cierre la ventana de Mercado Pago.
-    // Una fila por diseño del carrito, todas con la misma referencia.
     const supabase = supabaseAdmin();
-    if (supabase) {
-      const filas = items.map((item) => ({
-        referencia,
-        diseno: item.diseno,
-        cantidad: item.cantidad,
-        nombre: nombre.trim(),
-        telefono: telefono.trim(),
-        direccion: direccion.trim(),
-        comuna: comuna.trim(),
-        estado: "pendiente",
-        monto: PRECIO_COLUMPIO * item.cantidad,
-      }));
-      const { error: dbError } = await supabase.from("pedidos").insert(filas);
-      if (dbError) console.error("[api/pago] supabase insert:", dbError.message);
+    const origen = origenCheckout(request.url);
+    if (!accessToken || !process.env.MERCADOPAGO_WEBHOOK_SECRET || !supabase || !origen) {
+      return fallo("El pago en línea no está disponible en este momento.", 503);
     }
 
-    const origin = new URL(request.url).origin;
-    // Mercado Pago exige que back_urls.success sea una URL pública para
-    // usar auto_return; en localhost esa validación falla, así que solo
-    // lo activamos cuando el origen no es local (producción/preview).
-    const esLocal = origin.includes("localhost") || origin.includes("127.0.0.1");
-    const client = new MercadoPagoConfig({ accessToken });
-    const preference = new Preference(client);
+    const referencia = body.referencia.toLowerCase();
+    const contacto = {
+      nombre: body.nombre.trim(), telefono: body.telefono.trim(),
+      direccion: body.direccion.trim(), comuna: body.comuna.trim(),
+    };
+    const lineas = [...items].sort((a, b) => a.sku.localeCompare(b.sku)).map((item) => {
+      const producto = productoPorSku(item.sku)!;
+      return { ...item, nombre: producto.nombre, precio: producto.precio };
+    });
+    const huella = createHash("sha256").update(JSON.stringify({ lineas, contacto, cotizacion })).digest("hex");
+    const vence = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const { data: reserva, error } = await supabase.rpc("reservar_compra_tienda", {
+      p_referencia: referencia, p_huella: huella, p_items: lineas, p_contacto: contacto,
+      p_subtotal: cotizacion.subtotal, p_despacho: cotizacion.despacho, p_vence: vence,
+    });
+    if (error) {
+      if (error.message === "INVENTARIO_NO_DISPONIBLE") return fallo("Uno o más diseños se agotaron. Revisa tu carrito.", 409);
+      console.error("[pago] No se guardó la reserva", error.code);
+      return fallo("No pudimos registrar tu pedido. No se inició ningún pago.", 503);
+    }
+    if (reserva?.estado === "lista") {
+      const initPoint = checkoutSeguro(reserva.init_point);
+      if (initPoint) return NextResponse.json({ initPoint, cotizacion });
+    }
+    if (reserva?.estado !== "nueva") {
+      return fallo("El intento anterior sigue registrado. Si no puedes retomar el pago, escríbenos por WhatsApp.", 409);
+    }
 
+    const preference = new Preference(new MercadoPagoConfig({ accessToken }));
+    const mpItems = lineas.map(({ sku, nombre, precio, cantidad }) => ({
+      id: sku, title: nombre, unit_price: precio, quantity: cantidad, currency_id: cotizacion.moneda,
+    }));
+    if (cotizacion.despacho > 0) {
+      mpItems.push({ id: "despacho", title: "Despacho", unit_price: cotizacion.despacho, quantity: 1, currency_id: cotizacion.moneda });
+    }
+    const esLocal = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(origen).hostname);
     const resultado = await preference.create({
       body: {
-        items: items.map((item) => ({
-          id: item.diseno,
-          title: `Columpio ergonómico — ${item.diseno}`,
-          quantity: item.cantidad,
-          unit_price: PRECIO_COLUMPIO,
-          currency_id: "CLP",
-        })),
-        payer: {
-          name: nombre.trim(),
-          phone: { number: telefono.trim() },
-        },
+        items: mpItems,
+        payer: { name: contacto.nombre, phone: { number: contacto.telefono } },
         external_reference: referencia,
         back_urls: {
-          success: `${origin}/pago/exito`,
-          failure: `${origin}/pago/error`,
-          pending: `${origin}/pago/pendiente`,
+          success: origen + "/pago/exito",
+          failure: origen + "/pago/error",
+          pending: origen + "/pago/pendiente",
         },
         ...(esLocal ? {} : { auto_return: "approved" as const }),
         statement_descriptor: "CON AMOR DE MAMA",
-        notification_url: `${origin}/api/pago/webhook`,
+        notification_url: origen + "/api/pago/webhook?source_news=webhooks",
+        expires: true,
+        expiration_date_to: vence,
       },
+      requestOptions: { idempotencyKey: referencia },
     });
-
-    return NextResponse.json({
-      initPoint: resultado.init_point,
+    const initPoint = checkoutSeguro(resultado.init_point);
+    if (!resultado.id || !initPoint) return fallo("Mercado Pago no devolvió un enlace de pago válido.", 502);
+    const { data: guardado, error: errorPreferencia } = await supabase.rpc("guardar_preferencia_tienda", {
+      p_referencia: referencia, p_preferencia: resultado.id, p_url: initPoint,
     });
-  } catch (error) {
-    console.error("[api/pago]", error);
-    return NextResponse.json(
-      { error: "No pudimos iniciar el pago. Intenta de nuevo." },
-      { status: 500 }
-    );
+    if (errorPreferencia || !guardado) {
+      console.error("[pago] No se guardó la preferencia", errorPreferencia?.code);
+      return fallo("No pudimos confirmar el registro del pago. Escríbenos por WhatsApp.", 503);
+    }
+    return NextResponse.json({ initPoint, cotizacion });
+  } catch {
+    console.error("[pago] No se pudo iniciar el checkout");
+    return fallo("No pudimos abrir el pago. Tu carrito sigue guardado.", 502);
   }
 }

@@ -13,13 +13,11 @@ export default function PagoErrorPage() {
         Tu pago no se pudo completar
       </h1>
       <p className="mt-4 font-semibold text-foreground/80">
-        No te preocupes, no se realizó ningún cobro. Puedes intentarlo de
-        nuevo o escribirnos directamente por WhatsApp para coordinar tu
-        compra.
+        Tu selección sigue en el carrito. Si Mercado Pago te muestra un cobro o un pago pendiente, escríbenos por WhatsApp antes de intentarlo de nuevo.
       </p>
       <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-        <Link href="/producto#tonos" className="btn-primary w-full sm:w-auto">
-          Volver a intentar
+        <Link href="/carrito" className="btn-primary w-full sm:w-auto">
+          Volver a mi carrito
         </Link>
         <a
           href="https://wa.me/56937661841?text=Hola!%20Tuve%20un%20problema%20pagando%20mi%20columpio"

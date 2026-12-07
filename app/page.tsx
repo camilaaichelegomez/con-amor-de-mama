@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DESPACHO_NACIONAL, formatoCLP, PRECIO_COLUMPIO, PRODUCTO } from "@/lib/producto";
 import { ArrowRight } from "lucide-react";
 import { getArticulos } from "@/lib/articulos";
 import { Sparkle, Cloud, Daisy } from "@/components/decor";
@@ -30,8 +31,7 @@ export default function Home() {
               </h1>
 
               <p className="mt-5 max-w-md text-lg font-semibold text-foreground/80">
-                Ergonómico, 100% acolchado y sin base rígida: juego y calma
-                seguros desde los 6 meses hasta los 25 kilos.
+                {PRODUCTO.materiales} {PRODUCTO.edad}
               </p>
 
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
@@ -73,7 +73,7 @@ export default function Home() {
               </div>
               <div className="sticker-card absolute -bottom-5 -left-4 rotate-[-2deg] px-5 py-2.5">
                 <p className="font-display text-[28px] font-semibold text-pink-dark">
-                  $36.990
+                  {formatoCLP(PRECIO_COLUMPIO)}
                 </p>
               </div>
             </div>
@@ -87,11 +87,8 @@ export default function Home() {
           <span className="badge badge-butter">
             <Sparkle size={13} /> Hecho a mano
           </span>
-          <span className="badge badge-mint">Envío gratis a todo Chile</span>
-          <span className="badge badge-sky">De 6 meses a 25 kg</span>
-          <span className="badge border-2 border-line bg-surface">
-            12 diseños disponibles
-          </span>
+          <span className="badge badge-mint">Despacho nacional {formatoCLP(DESPACHO_NACIONAL)}</span>
+          <span className="badge badge-sky">Entrega gratis en La Unión</span>
         </div>
       </section>
 

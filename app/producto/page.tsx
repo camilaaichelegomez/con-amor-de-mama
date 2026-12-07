@@ -1,47 +1,29 @@
 import Link from "next/link";
+import { catalogoConFotos } from "@/lib/fotos-catalogo";
+import { formatoCLP, PRECIO_COLUMPIO, PRODUCTO, TEXTO_DESPACHO } from "@/lib/producto";
 import TonosSection from "@/components/TonosSection";
 import { Check, MessageCircle } from "lucide-react";
 import { Sparkle } from "@/components/decor";
 
 export const metadata = {
   title: "Columpio Ergonómico para bebé · Con Amor de Mamá Sur",
-  description:
-    "Columpio ergonómico artesanal hecho a mano en el sur de Chile. Estimula el desarrollo de tu bebé desde los 6 meses. Diversión y desarrollo en un solo movimiento.",
+  description: PRODUCTO.nombre + " · " + formatoCLP(PRECIO_COLUMPIO) + " CLP. " + TEXTO_DESPACHO,
 };
 
-const BENEFICIOS = [
-  "Estimula el sistema vestibular y psicomotor de tu bebé.",
-  "El balanceo calma, relaja y divierte.",
-  "Sin base rígida: se adapta a la morfología de tu bebé.",
-  "Sensación de volar con total seguridad.",
-  "Completamente acolchado y seguro.",
-  "Cosido a mano, pieza por pieza, en La Unión.",
-];
+const BENEFICIOS = [PRODUCTO.confeccion, PRODUCTO.materiales, PRODUCTO.incluye, PRODUCTO.anclaje];
 
 const FICHA = [
-  { t: "Edad", d: "Desde los 6 meses (cuando se sientan solitos), hasta los 25 kg." },
-  { t: "Seguridad", d: "Completamente acolchado. Sin base rígida ni partes duras." },
-  { t: "Instalación", d: "Incluye cuerdas resistentes de 4 metros c/u. Se instala en cualquier viga, travesaño o árbol." },
-  { t: "Precio", d: "$36.990 · Envío gratis a todo Chile." },
+  { t: "Edad", d: PRODUCTO.edad },
+  { t: "Uso", d: PRODUCTO.uso },
+  { t: "Incluye", d: PRODUCTO.incluye + " " + PRODUCTO.anclaje },
+  { t: "Precio y despacho", d: formatoCLP(PRECIO_COLUMPIO) + " CLP. " + TEXTO_DESPACHO },
 ];
 
 const FAQ = [
-  {
-    q: "¿Desde qué edad puede usarlo mi bebé?",
-    a: "Está pensado para usarse desde los 6 meses, o cuando tu bebé ya se sienta solito, y soporta hasta 25 kilos. Siempre con supervisión. Si tu bebé tiene alguna condición de salud, consulta antes con tu pediatra.",
-  },
-  {
-    q: "¿Es seguro? ¿Cómo se instala?",
-    a: "Sí, es completamente acolchado y seguro. Incluye cuerdas resistentes de 4 metros cada una para instalarlo con firmeza. Soporta hasta 25 kilos.",
-  },
-  {
-    q: "¿Puede dormir toda la noche en el columpio?",
-    a: "El columpio es ideal para la calma, el juego y el descanso supervisado durante el día. Para el sueño nocturno prolongado, lo recomendado sigue siendo una superficie firme y plana como la cuna.",
-  },
-  {
-    q: "¿Hacen envíos? ¿Cuánto cuesta?",
-    a: "Hacemos entregas en La Unión y enviamos a todo Chile con envío gratis. Escríbenos por WhatsApp o Instagram y coordinamos el despacho hasta tu casa.",
-  },
+  { q: "¿Desde qué edad puede usarlo mi bebé?", a: PRODUCTO.edad + " " + PRODUCTO.uso },
+  { q: "¿Qué incluye el columpio?", a: PRODUCTO.incluye + " " + PRODUCTO.anclaje },
+  { q: "¿Puede dormir mi bebé en el columpio?", a: PRODUCTO.uso },
+  { q: "¿Hacen envíos? ¿Cuánto cuesta?", a: TEXTO_DESPACHO },
 ];
 
 export default function ProductoPage() {
@@ -83,17 +65,17 @@ export default function ProductoPage() {
           </span>
 
           <h1 className="mt-4 font-display text-4xl font-semibold leading-tight">
-            Columpio ergonómico
+            {PRODUCTO.nombre}
           </h1>
           <p className="mt-2 text-lg font-bold text-foreground/80">
-            Diversión y desarrollo en un solo movimiento.
+            {PRODUCTO.uso}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <span className="font-display text-[28px] font-semibold text-pink-dark">
-              $36.990
+              {formatoCLP(PRECIO_COLUMPIO)}
             </span>
-            <span className="badge badge-mint">Envío gratis a todo Chile</span>
+            <span className="badge badge-mint">Entrega gratis en La Unión</span>
           </div>
 
           <ul className="mt-7 space-y-3">
@@ -127,7 +109,7 @@ export default function ProductoPage() {
           </div>
 
           <p className="mt-5 text-sm font-bold text-muted">
-            Entregas en La Unión · Envíos gratis a todo Chile
+            {TEXTO_DESPACHO}
           </p>
         </div>
       </div>
@@ -156,7 +138,7 @@ export default function ProductoPage() {
       </section>
 
       {/* ── Tonos / diseños ── */}
-      <TonosSection />
+      <TonosSection productos={catalogoConFotos()} />
 
       {/* ── FAQ ── */}
       <section id="faq" className="mt-24">

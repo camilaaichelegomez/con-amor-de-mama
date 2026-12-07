@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-function csvEscape(v: unknown): string {
-  const s = String(v ?? "");
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+import { respuestaAdmin } from "@/lib/admin-auth";
+import { celdaCSV } from "@/lib/csv";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denegado = respuestaAdmin(request.headers);
+  if (denegado) return denegado;
   const supabase = supabaseAdmin();
   if (!supabase) {
     return NextResponse.json({ error: "Supabase no configurado" }, { status: 500 });
@@ -14,11 +14,11 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("pedidos")
-    .select("created_at, referencia, nombre, telefono, direccion, comuna, diseno, cantidad, estado, monto")
+    .select("created_at, referencia, nombre, telefono, direccion, comuna, diseno, cantidad, estado, monto, despacho")
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "No pudimos exportar los pedidos." }, { status: 500 });
   }
 
   const columnas = [
@@ -32,6 +32,7 @@ export async function GET() {
     "cantidad",
     "estado",
     "monto",
+    "despacho",
   ];
   const filas = (data ?? []).map((p) =>
     [
@@ -45,8 +46,9 @@ export async function GET() {
       p.cantidad,
       p.estado,
       p.monto,
+      p.despacho,
     ]
-      .map(csvEscape)
+      .map(celdaCSV)
       .join(",")
   );
 
@@ -55,6 +57,7 @@ export async function GET() {
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
+      "Cache-Control": "private, no-store",
       "Content-Disposition": 'attachment; filename="contactos-con-amor-de-mama-sur.csv"',
     },
   });

@@ -1,18 +1,27 @@
-export const PRECIO_COLUMPIO = 36990;
+export const PRECIO_COLUMPIO = 36_900;
+export const DESPACHO_NACIONAL = 4_000;
+export const MONEDA = "CLP";
 
-export const NOMBRES_DISENO = [
-  "Elefantes Mezclilla",
-  "Elefantes Rosa",
-  "Elefantes Verde",
-  "Estrellas Café",
-  "Estrellas Turquesa",
-  "Nubes Gris",
-  "Nubes Rosa",
-  "Perritos Azul",
-  "Perritos Mezclilla",
-  "Sandía",
-  "Unicornio Rosa",
-  "Unicornio Verde",
-] as const;
+export function formatoCLP(monto: number) {
+  return "$" + new Intl.NumberFormat("es-CL", { useGrouping: "always" }).format(monto);
+}
 
-export type NombreDiseno = (typeof NOMBRES_DISENO)[number];
+export const TEXTO_DESPACHO = "Despacho a todo Chile por " + formatoCLP(DESPACHO_NACIONAL)
+  + ". Entrega a domicilio gratis en La Unión.";
+
+export const PRODUCTO = {
+  nombre: "Columpio infantil ergonómico tipo sillón",
+  confeccion: "Confeccionado artesanalmente en Chile.",
+  materiales: "Completamente acolchado, con base flexible y sin asiento rígido.",
+  incluye: "Incluye un cojín de respaldo y dos cuerdas de cuatro metros cada una.",
+  anclaje: "El anclaje de techo no está incluido.",
+  edad: "Desde aproximadamente los seis meses, cuando el bebé pueda mantenerse sentado sin apoyo.",
+  uso: "Úsalo bajo supervisión directa de un adulto. No está diseñado para dormir.",
+};
+
+export const FICHA_COMERCIAL = [
+  PRODUCTO.nombre + " · " + formatoCLP(PRECIO_COLUMPIO) + " CLP.",
+  TEXTO_DESPACHO,
+  PRODUCTO.confeccion, PRODUCTO.materiales, PRODUCTO.incluye,
+  PRODUCTO.anclaje, PRODUCTO.edad, PRODUCTO.uso,
+].join(" ");

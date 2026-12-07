@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatoCLP, PRECIO_COLUMPIO, PRODUCTO, TEXTO_DESPACHO } from "@/lib/producto";
 import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -21,8 +22,7 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "Con Amor de Mamá Sur — Columpios ergonómicos para bebés",
-  description:
-    "Columpios ergonómicos artesanales para bebés, hechos con amor en el sur de Chile. Acompañamos a las mamás con productos seguros y contenido de crianza respetuosa.",
+  description: PRODUCTO.nombre + " · " + formatoCLP(PRECIO_COLUMPIO) + " CLP. " + TEXTO_DESPACHO,
 };
 
 export default function RootLayout({

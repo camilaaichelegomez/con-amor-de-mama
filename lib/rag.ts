@@ -90,7 +90,9 @@ export async function buscarContexto(
 
   const qv = await embedConsulta(pregunta);
 
+  // El índice histórico del artículo de producto conserva condiciones comerciales reemplazadas.
   const articulos: FuenteArticulo[] = cacheArt
+    .filter((registro) => registro.slug !== "beneficios-columpio-ergonomico")
     .map((r) => ({
       tipo: "articulo" as const,
       titulo: r.titulo,

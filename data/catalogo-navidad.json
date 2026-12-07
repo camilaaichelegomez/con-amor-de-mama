@@ -1,0 +1,38 @@
+[
+  {
+    "sku": "bosque-chileno",
+    "nombre": "Bosque chileno"
+  },
+  {
+    "sku": "dinosaurios",
+    "nombre": "Dinosaurios"
+  },
+  {
+    "sku": "oceano-encantado",
+    "nombre": "Océano encantado"
+  },
+  {
+    "sku": "unicornios-pastel",
+    "nombre": "Unicornios pastel"
+  },
+  {
+    "sku": "unicornios-fucsia",
+    "nombre": "Unicornios fucsia"
+  },
+  {
+    "sku": "lunas-y-estrellas",
+    "nombre": "Lunas y estrellas"
+  },
+  {
+    "sku": "elefantitos-verde",
+    "nombre": "Elefantitos verde"
+  },
+  {
+    "sku": "elefantitos-rosa",
+    "nombre": "Elefantitos rosa"
+  },
+  {
+    "sku": "elefantitos-pastel",
+    "nombre": "Elefantitos pastel"
+  }
+]

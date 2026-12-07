@@ -1,64 +1,74 @@
 # Con Amor de Mamá Sur
 
-## Recuperación
+## Navidad 2026
 
-La tienda se recuperó en la rama local `recuperacion-vercel` a partir de `master` en `865b00b9ab08d7c3aeb6f03a3f89ad340563d0cc` y del código fuente del despliegue `dpl_835CMB3FUAkGZQHWSW29cHtVJwJk`, asociado a `49b887c319e4fcaf8231055123f925039c801696`. [Repositorio de origen](https://github.com/camilaaichelegomez/con-amor-de-mama) · [Despliegue de origen](https://vercel.com/camilaaichelegomezs-projects/conamordemamasur/835CMB3FUAkGZQHWSW29cHtVJwJk)
+`navidad-2026` parte del commit de recuperación `0c59e8b5e0d72880fb682b9e27a1e4a82279e13b`. Ese commit está respaldado en `recuperacion-vercel` en GitHub. Los cambios comerciales de Navidad se revisan localmente. [Respaldo de la recuperación](https://github.com/camilaaichelegomez/con-amor-de-mama/tree/recuperacion-vercel)
 
-Se comprobaron los 132 archivos de código y recursos que Vercel conserva bajo `src/` contra su SHA-1. Se reutilizaron 97 archivos idénticos de GitHub y se descargaron 35 de Vercel. Todos están completos. El manifiesto y los originales de los dos archivos ajustados están en `.git/recuperacion-vercel/`. Los cinco archivos generados y la configuración local de desarrollo también quedaron respaldados allí. Las siete capturas de `_shots/` se conservan en el directorio local y están excluidas por `.gitignore`.
+## Precios y compra
 
-Se conservó `.gitignore` de GitHub. `components/BotonPagar.tsx`, presente en la versión anterior, salió del árbol recuperado porque el despliegue ya usa el carrito y no tiene referencias a ese componente.
+- El columpio cuesta **$36.900 CLP**. La entrega a domicilio en La Unión es gratuita. Para una unidad en el resto de Chile, el despacho cuesta **$4.000** y el total es **$40.900**.
+- `lib/producto.ts` contiene las condiciones y características confirmadas. `lib/compra.ts` calcula el pedido. El formulario muestra la cotización de servidor que el checkout vuelve a calcular antes de reservar y generar una preferencia de Mercado Pago.
+- Para varias unidades fuera de La Unión, el pago queda detenido mientras `DESPACHO_MULTIPLE` esté vacío. Admite `pedido` o `unidad` en el servidor. Los dos modos se probaron con datos ficticios. La modalidad comercial sigue por confirmar.
+- El carrito se conserva al abandonar o cancelar el pago. En la misma pestaña, si se repite la misma selección y los mismos datos, se puede retomar la preferencia vigente sin descontar otra reserva. La sesión guarda un identificador y una huella del intento, sin guardar los campos del formulario en texto.
 
-## Arquitectura y comprobación
+## Catálogo y fotografías
 
-| Área | Implementación | Resultado local |
-| --- | --- | --- |
-| Tienda y recursos | Next.js 16 App Router, React 19, TypeScript y Tailwind. Fotografías y diseños en `public/`, con las imágenes originales en `columpios en stock/`. Enlaces comerciales a WhatsApp. | Portada, producto, fotos de muestra y enlaces de WhatsApp comprobados. |
-| Carrito y envío | `lib/cart-context.tsx` guarda el carrito en `localStorage`. `/carrito` abre el formulario de nombre, teléfono, dirección y comuna. | Dos diseños distintos, conservación tras recarga y envío probados en navegador. |
-| Mercado Pago y pedidos | `POST /api/pago` guarda una fila por diseño en Supabase con una referencia común y solicita una sola preferencia. `POST /api/pago/webhook` consulta el pago y actualiza las filas vinculadas. | Preferencia, redirección, dos pedidos pendientes y actualización por webhook verificados con servicios simulados. |
-| Panel y CSV | `/admin/pedidos` y `/admin/pedidos/exportar` consultan la tabla `pedidos`. `middleware.ts` exige autenticación HTTP Basic. | Ambas rutas devolvieron 401 con credenciales ausentes o inválidas y 503 sin contraseña configurada. Con credenciales locales válidas, se probó la lectura y exportación de dos pedidos ficticios. |
-| Asistente | `/asistente` llama a `POST /api/agente`, que recupera contexto y usa Gemini mediante Vertex AI. | Interfaz y enlace a fuentes probados con respuesta simulada. La API rechazó preguntas vacías y señaló la falta de credenciales. Vertex AI no se invocó. |
-| Biblioteca y artículos | Seis artículos en Markdown. Corpus de Europe PMC con 2.106 estudios, índice científico de 2.106 registros e índice de artículos de 26 registros. Los vectores tienen 384 dimensiones. `lib/rag.ts` usa el índice local y, con Supabase configurado, consulta `buscar_maternidad` para los estudios. | Índices íntegros, dependencias de embeddings cargadas y listado y detalle de artículo comprobados. |
+Los nombres se editan en `data/catalogo-navidad.json`. Mantén estable el `sku` de cada diseño, porque también identifica sus fotos, stock y pedidos. El catálogo de Navidad tiene los nueve diseños solicitados. Los doce diseños anteriores y sus fotografías se conservan archivados. El catálogo usa únicamente las fotografías incorporadas a las carpetas del proyecto.
 
-## Variables de entorno
+| Diseño | Carpeta dentro de `public/catalogo/` |
+| --- | --- |
+| Bosque chileno | `bosque-chileno/` |
+| Dinosaurios | `dinosaurios/` |
+| Océano encantado | `oceano-encantado/` |
+| Unicornios pastel | `unicornios-pastel/` |
+| Unicornios fucsia | `unicornios-fucsia/` |
+| Lunas y estrellas | `lunas-y-estrellas/` |
+| Elefantitos verde | `elefantitos-verde/` |
+| Elefantitos rosa | `elefantitos-rosa/` |
+| Elefantitos pastel | `elefantitos-pastel/` |
+
+Guarda la fotografía principal de cada diseño como `principal.jpg` y una segunda vista como `detalle.jpg`, si la tienes. Conserva el archivo fotográfico original. La ficha muestra cada foto completa y habrá que volver a compilar después de incorporar fotografías a esta versión. Las tarjetas sin una imagen presentan el estado «Fotografía pendiente».
+
+La disponibilidad de compra depende de `inventario_tienda`. Un diseño sin fila activa queda por confirmar, y una fila activa con cero unidades figura como agotada. La migración crea la estructura sin insertar cantidades reales.
+
+## Arquitectura y próxima administración
+
+- Next.js App Router, React y TypeScript reutilizan la portada, fichas, artículos, asistente y rutas de pago recuperadas. Los productos tienen un identificador estable, nombre, categoría, descripción, precio y fotos. El registro del pedido guarda su nombre y precio al comprar.
+- `supabase-navidad-2026.sql` agrega disponibilidad y reservas transaccionales sobre el esquema `supabase-pedidos.sql`. El servidor reserva y registra el pedido antes de contactar Mercado Pago. El webhook valida la firma y concilia el identificador, referencia, importe, moneda y estado con los datos almacenados. La operación es idempotente y mantiene el estado ante notificaciones repetidas o fuera de orden. [Notificaciones de Checkout Pro](https://www.mercadopago.cl/developers/en/docs/checkout-pro-preferences/payment-notifications)
+- El panel y el CSV conservan autenticación HTTP Basic mediante `proxy.ts` y verifican la autorización en la ruta. La exportación usa `lib/csv.ts` para neutralizar fórmulas y se entrega sin caché compartida.
+- El asistente responde las preguntas comerciales con la ficha vigente y mantiene Vertex AI y la biblioteca científica para crianza. Se conserva el artículo del columpio, corregido. Su entrada vectorial anterior queda fuera de la recuperación de texto hasta volver a indexarla. Los demás artículos e índices siguen disponibles.
+- Para el panel futuro, la estructura admite llevar los metadatos de producto a una tabla vinculada por `sku`, con gestión de imágenes, precio, stock y estados. Las promociones se pueden modelar con vigencia y reglas calculadas en el servidor. El mismo esquema puede alojar otras categorías infantiles. Esta fase conserva el panel de pedidos y prepara ese modelo.
+
+## Configuración
 
 | Variable | Uso |
 | --- | --- |
-| `ADMIN_PASSWORD` | Contraseña del panel y CSV. El usuario está definido en `middleware.ts`. |
-| `MERCADOPAGO_ACCESS_TOKEN` | Token de servidor para crear preferencias y consultar pagos. |
-| `SUPABASE_URL` | URL de la instancia de Supabase. |
-| `SUPABASE_SERVICE_KEY` | Clave de servidor para operar sobre `pedidos`. |
-| `SUPABASE_ANON_KEY` | Clave opcional de lectura para el índice científico. |
-| `GOOGLE_VERTEX_CREDENTIALS` | JSON de la cuenta de servicio de Google Cloud para Vertex AI. |
-| `GOOGLE_VERTEX_PROJECT_ID` | ID opcional. Por defecto se lee de la cuenta de servicio. |
-| `GOOGLE_VERTEX_LOCATION` | Región opcional. Por defecto `us-central1`. |
-| `GEMINI_API_KEY` | Variable del script histórico `scripts/subir-supabase.mjs`. El asistente actual usa Vertex AI. |
-| `MAX_POR_TEMA` | Límite opcional para la descarga del corpus. |
+| `TIENDA_ORIGEN` | Origen HTTPS de la tienda fuera del entorno local. Se usa para el retorno del checkout y el webhook. |
+| `MERCADOPAGO_ACCESS_TOKEN` | Credencial de servidor para preferencias y consulta de pagos. |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Firma secreta de las notificaciones de la aplicación de Mercado Pago. |
+| `DESPACHO_MULTIPLE` | Modalidad privada pendiente de confirmación. |
+| `ADMIN_PASSWORD` | Contraseña de las rutas administrativas. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Conexión de servidor para inventario, reservas y pedidos. |
+| `SUPABASE_ANON_KEY` | Clave de lectura opcional para la biblioteca científica. |
+| `GOOGLE_VERTEX_CREDENTIALS` | JSON de cuenta de servicio de Vertex AI. |
+| `GOOGLE_VERTEX_PROJECT_ID`, `GOOGLE_VERTEX_LOCATION` | Proyecto y región opcionales para Vertex AI. |
+| `GEMINI_API_KEY`, `MAX_POR_TEMA` | Variables de scripts de carga histórica y descarga del corpus. |
 
-Las credenciales se proporcionan al servidor mediante su entorno. La prueba usó valores ficticios en memoria. `supabase-pedidos.sql` habilita RLS y `supabase-maternidad.sql` define el índice vectorial. Los scripts SQL y los de carga de datos quedaron sin ejecutar.
+## Validación local
 
-## Ejecutar y validar
+Con Node.js 24 y las dependencias del lockfile, se ejecutaron `next typegen`, TypeScript sin emisión, `npm run lint` y `npm run build`. TypeScript y Webpack aprobaron. ESLint aprobó con tres advertencias preexistentes.
 
-Con Node.js 24 y npm, desde la raíz del proyecto:
+Las pruebas usaron PostgreSQL en memoria y un servidor local que simuló Mercado Pago. Comprobaron la experiencia móvil, los dos destinos de despacho, la coincidencia de importes, la última unidad bajo solicitudes concurrentes, el registro obligatorio del pedido, las firmas, las notificaciones repetidas, el acceso administrativo, el CSV y la respuesta comercial de la asistente. La evidencia local está en `.git/navidad-2026-validacion/`.
 
-```sh
-npm ci --ignore-scripts
-npx next typegen
-npx tsc --noEmit --incremental false
-npm run lint
-npm run build
-npm run start -- --hostname 127.0.0.1
-```
+## Pendientes antes de publicar
 
-TypeScript aprobó. ESLint aprobó con tres advertencias de variables sin usar. El build de producción con Webpack aprobó. Se comprobaron once rutas y recursos públicos, además del panel, CSV y las APIs con datos de prueba. Los resultados locales están en `.git/recuperacion-vercel/validacion/`.
+1. Incorporar las fotos reales y confirmar el stock de cada diseño.
+2. Confirmar cómo aplicar los $4.000 cuando el despacho nacional incluye más de una unidad.
+3. Configurar y validar las integraciones en instancias de prueba autorizadas. La migración se ejecutó solo en la base aislada. Las preferencias vencen a los 30 minutos. Las reservas sin conciliación se conservan para evitar sobreventa y requieren una revisión de pagos pendientes antes de devolver unidades al stock. Definir esa revisión operativa antes de habilitar compras reales.
+4. Completar el panel de catálogo y actualizar el índice del artículo de producto cuando corresponda.
 
-## Ajustes de validación
+El respaldo de GitHub se limitó a `recuperacion-vercel`. Antes del respaldo se comprobó el remoto, se revisó su commit y se verificó que el repositorio no registraba workflows ni webhooks, y que el proyecto Vercel estaba desvinculado de Git. `master`, el despliegue publicado y la base de producción se conservaron intactos.
 
-- `lib/cart-context.tsx` lee el carrito persistido mediante una microtarea después de montar el componente. Se conserva el primer render y la persistencia. El ajuste resuelve el error de lint por actualización síncrona en el efecto.
-- `package.json` usa Webpack en `dev` y `build`. Turbopack fallaba al resolver la fuente Fredoka en este equipo. Webpack compila con las fuentes originales. [Guía de Next.js 16](https://nextjs.org/docs/app/guides/upgrading/version-16#turbopack-by-default)
+## Procedencia
 
-## Estado y pendientes
-
-- La revisión del árbol de Git no detectó claves, contraseñas, tokens ni archivos de datos de clientes. Los pedidos usados en pruebas eran ficticios. Se cotejaron las fotos JPEG y no se encontraron etiquetas EXIF de GPS.
-- Queda pendiente una prueba conectada a Vertex AI y a instancias de prueba de Mercado Pago y Supabase. El webhook original consulta cada pago mediante la API, pero carece de verificación de firma. La exportación original escapa separadores y comillas, pero carece de neutralización de fórmulas. El checkout original puede continuar si falla la inserción de un pedido. Estos puntos se preservaron durante la recuperación.
-- El dominio público respondió HTTP 200 y continúa asociado al despliegue `dpl_835CMB3FUAkGZQHWSW29cHtVJwJk`. `master` local y remoto permanecen en `865b00b9ab08d7c3aeb6f03a3f89ad340563d0cc`. No se realizó push, merge, despliegue ni compra real.
-- La configuración consultada de `conamordemamasur` no tiene un repositorio Git conectado. Un push a la rama recuperada no activaría un despliegue de este proyecto en su configuración actual. La publicación posterior requiere revisar de nuevo esa configuración.
+La versión anterior se recuperó del despliegue `dpl_835CMB3FUAkGZQHWSW29cHtVJwJk`, asociado al SHA `49b887c319e4fcaf8231055123f925039c801696`. Los 132 archivos originales se verificaron por SHA-1. El manifiesto y los originales modificados durante aquella recuperación siguen en `.git/recuperacion-vercel/`. [Despliegue publicado](https://vercel.com/camilaaichelegomezs-projects/conamordemamasur/835CMB3FUAkGZQHWSW29cHtVJwJk)

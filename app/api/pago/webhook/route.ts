@@ -1,42 +1,50 @@
 import { MercadoPagoConfig, Payment } from "mercadopago";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { validarFirmaMercadoPago } from "@/lib/mercadopago-firma";
+import { MONEDA } from "@/lib/producto";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-/**
- * Mercado Pago llama aquí cuando el estado de un pago cambia.
- * Actualiza la tabla `pedidos` (guardada al crear la preferencia) con el
- * estado final del pago, usando external_reference para saber cuál es.
- * El panel de Mercado Pago (mercadopago.cl/activities) sigue siendo la
- * fuente de verdad del dinero; esta tabla solo agrega los datos de envío.
- */
-export async function POST(request: NextRequest) {
+const ESTADOS = new Set(["pending", "approved", "authorized", "in_process", "in_mediation", "rejected", "cancelled", "refunded", "charged_back"]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function POST(request: Request) {
+  const secreto = process.env.MERCADOPAGO_WEBHOOK_SECRET;
+  if (!secreto) return new NextResponse(null, { status: 503 });
+
+  const url = new URL(request.url);
+  const paymentId = validarFirmaMercadoPago(url, request.headers, secreto);
+  if (!paymentId) return new NextResponse(null, { status: 401 });
+
+  const body = await request.json().catch(() => null);
+  if ((url.searchParams.get("type") ?? body?.type) !== "payment") return new NextResponse(null, { status: 200 });
+  if (!/^\d+$/.test(paymentId)) return new NextResponse(null, { status: 400 });
+
+  const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  const supabase = supabaseAdmin();
+  if (!accessToken || !supabase) return new NextResponse(null, { status: 503 });
+
   try {
-    const body = await request.json();
-    const paymentId = body?.data?.id;
-
-    if (body?.type === "payment" && paymentId) {
-      const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
-      if (accessToken) {
-        const client = new MercadoPagoConfig({ accessToken });
-        const pago = await new Payment(client).get({ id: paymentId });
-        console.log(
-          `[pago/webhook] pago ${paymentId}: estado=${pago.status} ref=${pago.external_reference}`
-        );
-
-        const supabase = supabaseAdmin();
-        if (supabase && pago.external_reference) {
-          const { error } = await supabase
-            .from("pedidos")
-            .update({ estado: pago.status, payment_id: String(pago.id) })
-            .eq("referencia", pago.external_reference);
-          if (error) console.error("[pago/webhook] supabase update:", error.message);
-        }
-      }
+    const pago = await new Payment(new MercadoPagoConfig({ accessToken })).get({ id: paymentId });
+    const referencia = pago.external_reference;
+    const fecha = pago.date_last_updated ?? pago.date_approved ?? pago.date_created;
+    if (String(pago.id) !== paymentId || !referencia || !UUID.test(referencia)
+      || pago.currency_id !== MONEDA || !Number.isSafeInteger(pago.transaction_amount)
+      || !pago.status || !ESTADOS.has(pago.status) || !fecha || !Number.isFinite(Date.parse(fecha))) {
+      console.warn("[webhook] El pago no cumple los datos requeridos para conciliarlo");
+      return new NextResponse(null, { status: 200 });
     }
-
-    return NextResponse.json({ received: true });
-  } catch (error) {
-    console.error("[pago/webhook]", error);
-    return NextResponse.json({ received: true });
+    const { data, error } = await supabase.rpc("aplicar_pago_tienda", {
+      p_referencia: referencia, p_pago: paymentId, p_importe: pago.transaction_amount,
+      p_moneda: pago.currency_id, p_estado: pago.status, p_actualizado: fecha,
+    });
+    if (error) {
+      console.error("[webhook] No se pudo aplicar el pago", error.code);
+      return new NextResponse(null, { status: 503 });
+    }
+    if (data === "inconsistente" || data === "sin_reserva") console.warn("[webhook] Pago requiere conciliación manual", data);
+    return new NextResponse(null, { status: 200 });
+  } catch {
+    console.error("[webhook] No se pudo consultar el pago");
+    return new NextResponse(null, { status: 503 });
   }
 }
