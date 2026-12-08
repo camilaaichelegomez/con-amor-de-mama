@@ -68,7 +68,19 @@ export async function POST(request: Request) {
       }
       case "configuracion": {
         if (!entero(body.despacho,0,100000)) return fallo("Escribe un importe de despacho válido en pesos.");
-        const { error } = await supabase.from("config_tienda").update({ despacho_nacional: body.despacho }).eq("singleton",true);
+        if (!texto(body.campania,80) || !texto(body.mensajePromocional,240)
+          || typeof body.promocionActiva !== "boolean"
+          || !Array.isArray(body.productosDestacados)
+          || !body.productosDestacados.every((sku: unknown) => typeof sku === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(sku))) {
+          return fallo("Revisa la campaña y los productos destacados.");
+        }
+        const { error } = await supabase.from("config_tienda").update({
+          despacho_nacional: body.despacho,
+          campania: body.campania.trim(),
+          promocion_activa: body.promocionActiva,
+          mensaje_promocional: body.mensajePromocional.trim(),
+          productos_destacados: body.productosDestacados,
+        }).eq("singleton",true);
         if (error) return fallo("No pudimos guardar la configuración.", 503);
         return NextResponse.json({ ok: true });
       }

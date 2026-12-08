@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { CartProvider } from "@/lib/cart-context";
+import MetaPixel from "@/components/MetaPixel";
 
 const fredoka = Fredoka({
   variable: "--font-fredoka",
@@ -37,6 +38,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <CartProvider>
+          <MetaPixel />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

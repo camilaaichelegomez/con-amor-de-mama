@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ShoppingBag } from "lucide-react";
+import { trackMetaEvent } from "@/components/MetaPixel";
 import { Sparkle } from "@/components/decor";
 import { useCart } from "@/lib/cart-context";
 import type { ProductoCatalogo } from "@/lib/catalogo";
@@ -17,6 +18,14 @@ function TonoCard({ producto, estado, regular }: { producto: ProductoCatalogo; e
   const { agregar, items, totalItems } = useCart();
   const enCarrito = items.some((item) => item.sku === producto.sku);
   const foto = producto.fotos[fotoActiva] ?? producto.fotos[0];
+  useEffect(() => {
+    trackMetaEvent("ViewContent", { content_name: producto.nombre, content_ids: [producto.sku], value: producto.precio, currency: "CLP" });
+  }, [producto.nombre, producto.precio, producto.sku]);
+
+  function agregarProducto() {
+    trackMetaEvent("AddToCart", { content_name: producto.nombre, content_ids: [producto.sku], value: producto.precio, currency: "CLP" });
+    agregar(producto.sku);
+  }
 
   return (
     <article className="sticker-card min-w-0 overflow-hidden">
@@ -45,7 +54,7 @@ function TonoCard({ producto, estado, regular }: { producto: ProductoCatalogo; e
         {!estado && <p className="text-sm font-semibold text-muted">Disponibilidad por confirmar</p>}
         {estado === "agotado" && <p className="text-sm font-semibold text-muted">Agotado</p>}
         {estado === "disponible" && (
-          <button type="button" onClick={() => agregar(producto.sku)}
+            <button type="button" onClick={agregarProducto}
             disabled={enCarrito || totalItems >= MAX_UNIDADES}
             className="btn-primary min-h-[44px] w-full !px-3 text-center disabled:opacity-60">
             <ShoppingBag size={16} />
@@ -76,7 +85,7 @@ export default function TonosSection({ productos }: { productos: readonly Produc
   return (
     <section id="tonos" className="mt-24">
       <span className="eyebrow"><Sparkle size={13} /> Elige el tuyo</span>
-      <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">Diseños de Navidad</h2>
+      <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">Diseños disponibles</h2>
       <p className="mt-3 max-w-lg text-foreground/75">{textoDespacho(catalogo?.despacho)}</p>
       {catalogo && !catalogo.productos.length && <p className="mt-4 text-muted">La tienda aún no tiene productos publicados.</p>}
       <div className="mt-8 grid gap-4 min-[390px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">

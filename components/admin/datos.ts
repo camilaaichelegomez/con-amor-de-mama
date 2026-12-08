@@ -35,6 +35,10 @@ export interface Panel {
   movimientos: Movimiento[];
   reservas: Reserva[];
   despacho: number;
+  campania: string;
+  promocionActiva: boolean;
+  mensajePromocional: string;
+  productosDestacados: string[];
 }
 export const API = "/api/admin/tienda";
 export const campo = "min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base focus:border-pink-dark focus:outline-none disabled:opacity-60";

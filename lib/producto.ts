@@ -7,7 +7,7 @@ export function formatoCLP(monto: number) {
 }
 
 export function textoDespacho(despacho = DESPACHO_NACIONAL) {
-  return "Despacho a todo Chile por " + formatoCLP(despacho) + ". Entrega a domicilio gratis en La Unión.";
+  return "Despacho nacional de una unidad por " + formatoCLP(despacho) + ". Entrega a domicilio GRATIS en La Unión. El anclaje de techo no está incluido.";
 }
 
 export const TEXTO_DESPACHO = textoDespacho();
@@ -24,11 +24,11 @@ export const PRODUCTO = {
 
 export function fichaComercial(precio = PRECIO_COLUMPIO, despacho = DESPACHO_NACIONAL) {
   return [
-  PRODUCTO.nombre + " · Desde " + formatoCLP(precio) + " CLP.",
-  textoDespacho(despacho),
-  PRODUCTO.confeccion, PRODUCTO.materiales, PRODUCTO.incluye,
-  PRODUCTO.anclaje, PRODUCTO.edad, PRODUCTO.uso,
-].join(" ");
+    PRODUCTO.nombre + " · Desde " + formatoCLP(precio) + " CLP.",
+    textoDespacho(despacho),
+    PRODUCTO.confeccion, PRODUCTO.materiales, PRODUCTO.incluye,
+    PRODUCTO.anclaje, PRODUCTO.edad, PRODUCTO.uso,
+  ].join(" ");
 }
 
 export const FICHA_COMERCIAL = fichaComercial();

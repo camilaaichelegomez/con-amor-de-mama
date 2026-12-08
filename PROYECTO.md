@@ -125,3 +125,22 @@ El proyecto de Vercel `conamordemama-pruebas-movil` está separado de la tienda 
 Las migraciones se aplican únicamente en la instancia nueva de Supabase, con su bucket privado para imágenes. El servidor admite `SUPABASE_SERVICE_KEY` y el nombre `SUPABASE_SERVICE_ROLE_KEY` de la integración nativa. La cuenta Preview no comparte pedidos, inventario, imágenes ni credenciales con producción. Los comandos de preparación se guardan en `.git/mobile-preview-v5/`.
 
 Se verificó el flujo de borrador, carga múltiple, cámara por selector simulado, stock, publicación y tienda con un navegador de 390 píxeles y latencia simulada. La apertura de la cámara y el acceso desde la red celular se comprueban posteriormente en un teléfono real.
+
+## Misión 06
+
+Se conserva la identidad visual restaurada: rosa, celeste, Fredoka, Nunito, ilustraciones infantiles, tarjetas sticker y botones redondeados. No se modificaron los componentes funcionales del carrito, inventario, reservas, pedidos, Mercado Pago, Supabase, biblioteca ni asistente.
+
+La carpeta columpios en stock se inspeccionó visualmente. Se identificaron cuatro estampados: Dinosaurios, Fauna chilena, Fauna marina y Unicornios pastel. Se conservaron todos los originales, incluidos los dos videos. Se generaron 11 copias JPEG optimizadas, con corrección de orientación y máximo de 1.600 píxeles, en public/catalogo/; las copias se usan solo como galería local de confirmación y no representan stock.
+
+El catálogo local muestra únicamente esos cuatro diseños. Los diseños antiguos sin disponibilidad confirmada quedan archivados en la migración supabase/migrations/20261208000100_mision06_campana_catalogo.sql. Los diseños nuevos se crean como borradores y sin cantidades iniciales; deben recibir sus fotografías mediante el panel y Supabase Storage cuando se confirme cada producto.
+
+La promoción editable parte con el mensaje «¡Esta Navidad, regala momentos de felicidad! Descubre nuestros columpios infantiles hechos a mano». La configuración permite editar campaña, mensaje, activación y productos destacados. La comunicación comercial indica $36.900, despacho nacional de una unidad por $4.000, entrega GRATIS en La Unión y anclaje de techo no incluido. La modalidad para varias unidades sigue pendiente.
+
+Meta Pixel queda preparado mediante NEXT_PUBLIC_META_PIXEL_ID y permanece inactivo si la variable no existe. La implementación registra PageView y deja disponibles ViewContent y AddToCart, pero no se debe activar hasta confirmar el identificador y revisar privacidad.
+
+### Bloqueos antes de publicar
+
+1. Confirmar qué diseños tienen stock real y cargar sus fotos al producto correspondiente desde el panel.
+2. Aplicar la migración nueva en la base aislada de Supabase y comprobar permisos del bucket privado.
+3. Configurar una vista privada HTTPS con PRUEBAS_PRIVADAS=1 y una contraseña nueva, sin credenciales de producción.
+4. Validar Mercado Pago en entorno de prueba y confirmar la modalidad de despacho de varias unidades.

@@ -15,17 +15,46 @@ const metricas = [
   ["ventas","Ventas registradas"],["alertas","Variantes con stock bajo"],
 ] as const;
 
-function Configuracion({ despacho, ejecutar }: {despacho:number;ejecutar:Ejecutar}) {
+function Configuracion({ despacho, campania, promocionActiva, mensajePromocional, productosDestacados, productos, ejecutar }: {
+  despacho:number; campania:string; promocionActiva:boolean; mensajePromocional:string;
+  productosDestacados:string[]; productos:Panel["productos"]; ejecutar:Ejecutar;
+}) {
   const [monto,setMonto]=useState(String(despacho));
+  const [nombreCampania,setNombreCampania]=useState(campania);
+  const [activa,setActiva]=useState(promocionActiva);
+  const [mensaje,setMensaje]=useState(mensajePromocional);
+  const [destacados,setDestacados]=useState(productosDestacados);
   const [ocupado,setOcupado]=useState(false);
   async function guardar(e:FormEvent) {
     e.preventDefault();
     setOcupado(true);
-    await ejecutar({accion:"configuracion",despacho:Number(monto)},"Tarifa de despacho actualizada.");
+    await ejecutar({accion:"configuracion",despacho:Number(monto),campania:nombreCampania,
+      promocionActiva:activa,mensajePromocional:mensaje,productosDestacados:destacados},"Campaña y tarifa actualizadas.");
     setOcupado(false);
   }
   return (
     <form className={tarjeta+" grid max-w-xl gap-3"} onSubmit={guardar}>
+      <h2 className="font-display text-2xl font-semibold">Campaña y portada</h2>
+      <label className="grid gap-1 font-semibold">Nombre de campaña
+        <input className={campo} maxLength={80} required value={nombreCampania} onChange={(e)=>setNombreCampania(e.target.value)}/>
+      </label>
+      <label className="grid gap-1 font-semibold">Mensaje promocional
+        <textarea className={campo} rows={3} maxLength={240} required value={mensaje} onChange={(e)=>setMensaje(e.target.value)}/>
+      </label>
+      <label className="inline-flex min-h-11 items-center gap-2 font-semibold">
+        <input type="checkbox" checked={activa} onChange={(e)=>setActiva(e.target.checked)}/> Mostrar promoción en la portada
+      </label>
+      <fieldset className="grid gap-2">
+        <legend className="font-semibold">Productos destacados</legend>
+        {productos.length ? productos.map((producto)=><label key={producto.id} className="inline-flex min-h-11 items-center gap-2">
+          <input type="checkbox" checked={producto.variantes.some((v)=>destacados.includes(v.sku))}
+            onChange={(e)=>setDestacados((actuales)=>e.target.checked
+              ? Array.from(new Set([...actuales,...producto.variantes.map((v)=>v.sku)]))
+              : actuales.filter((sku)=>!producto.variantes.some((v)=>v.sku===sku)))} />
+          <span>{producto.nombre}</span>
+        </label>) : <p className="text-sm text-muted">Crea productos para poder destacarlos.</p>}
+      </fieldset>
+      <hr className="border-line"/>
       <label className="grid gap-1 font-semibold">Despacho nacional de una unidad (CLP)
         <input className={campo} required type="number" inputMode="numeric" min={0} max={100000} value={monto} onChange={(e)=>setMonto(e.target.value)}/>
       </label>
@@ -90,7 +119,9 @@ export default function PanelTienda({ tab }: {tab:Tab}) {
       </>}
       {datos && tab==="productos" && <Productos productos={datos.productos} categorias={datos.categorias} ejecutar={ejecutar} refrescar={refrescar} aviso={aviso}/>}
       {datos && tab==="inventario" && <Inventario datos={datos} ejecutar={ejecutar} aviso={aviso}/>}
-      {datos && tab==="configuracion" && <Configuracion key={datos.despacho} despacho={datos.despacho} ejecutar={ejecutar}/>}
+      {datos && tab==="configuracion" && <Configuracion key={datos.campania+datos.mensajePromocional} despacho={datos.despacho}
+        campania={datos.campania} promocionActiva={datos.promocionActiva} mensajePromocional={datos.mensajePromocional}
+        productosDestacados={datos.productosDestacados} productos={datos.productos} ejecutar={ejecutar}/>}
     </main>
   );
 }

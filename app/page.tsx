@@ -11,11 +11,14 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const catalogo=await cargarCatalogo();
   const precio=precioColumpios(catalogo,PRECIO_COLUMPIO);
+  const promocionActiva = catalogo?.promocionActiva ?? true;
+  const mensajePromocional = catalogo?.mensajePromocional ?? "¡Esta Navidad, regala momentos de felicidad! Descubre nuestros columpios infantiles hechos a mano";
   const [destacado, ...resto] = getArticulos();
   const secundarios = resto.slice(0, 2);
 
   return (
     <div>
+      {promocionActiva && <div className="bg-pink-dark px-5 py-3 text-center text-sm font-extrabold text-white">{mensajePromocional}</div>}
       {/* ── HERO ── */}
       <section className="bg-gradient-hero relative overflow-hidden">
         <Cloud width={120} className="absolute left-[4%] top-10 text-white/70" />

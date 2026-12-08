@@ -1,38 +1,37 @@
 [
   {
-    "sku": "bosque-chileno",
-    "nombre": "Bosque chileno"
-  },
-  {
     "sku": "dinosaurios",
-    "nombre": "Dinosaurios"
+    "nombre": "Dinosaurios",
+    "fotos": [
+      "/catalogo/dinosaurios/principal.jpg",
+      "/catalogo/dinosaurios/detalle.jpg",
+      "/catalogo/dinosaurios/detalle-2.jpg"
+    ]
   },
   {
-    "sku": "oceano-encantado",
-    "nombre": "Océano encantado"
+    "sku": "fauna-chilena",
+    "nombre": "Fauna chilena",
+    "fotos": [
+      "/catalogo/fauna-chilena/principal.jpg"
+    ]
+  },
+  {
+    "sku": "fauna-marina",
+    "nombre": "Fauna marina",
+    "fotos": [
+      "/catalogo/fauna-marina/principal.jpg",
+      "/catalogo/fauna-marina/detalle.jpg",
+      "/catalogo/fauna-marina/detalle-2.jpg",
+      "/catalogo/fauna-marina/detalle-3.jpg"
+    ]
   },
   {
     "sku": "unicornios-pastel",
-    "nombre": "Unicornios pastel"
-  },
-  {
-    "sku": "unicornios-fucsia",
-    "nombre": "Unicornios fucsia"
-  },
-  {
-    "sku": "lunas-y-estrellas",
-    "nombre": "Lunas y estrellas"
-  },
-  {
-    "sku": "elefantitos-verde",
-    "nombre": "Elefantitos verde"
-  },
-  {
-    "sku": "elefantitos-rosa",
-    "nombre": "Elefantitos rosa"
-  },
-  {
-    "sku": "elefantitos-pastel",
-    "nombre": "Elefantitos pastel"
+    "nombre": "Unicornios pastel",
+    "fotos": [
+      "/catalogo/unicornios-pastel/principal.jpg",
+      "/catalogo/unicornios-pastel/detalle.jpg",
+      "/catalogo/unicornios-pastel/detalle-2.jpg"
+    ]
   }
 ]

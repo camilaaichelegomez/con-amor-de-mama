@@ -7,7 +7,14 @@ export interface VariantePublicada extends ProductoCatalogo {
   regular: number;
   estado: "disponible" | "agotado";
 }
-interface CatalogoPublicado { productos: VariantePublicada[]; despacho: number }
+interface CatalogoPublicado {
+  productos: VariantePublicada[];
+  despacho: number;
+  campania?: string;
+  promocionActiva?: boolean;
+  mensajePromocional?: string;
+  productosDestacados?: string[];
+}
 
 export const cargarCatalogo = cache(async (): Promise<CatalogoPublicado | null> => {
   const supabase = supabaseAdmin();
