@@ -12,6 +12,8 @@ const texto = (dato: unknown, max: number) => typeof dato === "string" && dato.t
 const entero = (dato: unknown, min: number, max: number): dato is number =>
   typeof dato === "number" && Number.isInteger(dato) && dato >= min && dato <= max;
 const uuid = (dato: unknown): dato is string => typeof dato === "string" && UUID.test(dato);
+const urlExterna = (dato: unknown) => typeof dato === "string" && (dato === "" || /^https:\/\/(www\.)?amazon\./i.test(dato)) && dato.length <= 1000;
+const paginasMuestra = (dato: unknown) => Array.isArray(dato) && dato.length <= 12 && dato.every((pagina) => typeof pagina === "string" && pagina.length <= 1000);
 
 export async function GET(request: Request) {
   const denegado = respuestaAdmin(request.headers);
@@ -20,6 +22,13 @@ export async function GET(request: Request) {
   if (!supabase) return fallo("Configura la base de datos del panel.", 503);
   const { data, error } = await supabase.rpc("panel_tienda_v4");
   if (error || !data) return fallo("No pudimos cargar el panel. Comprueba que las migraciones estén aplicadas.", 503);
+  const { data: metadatos, error: errorMetadatos } = await supabase.from("productos_tienda")
+    .select("id,tipo,autor,publico_recomendado,paginas_muestra,formato,amazon_url,venta_directa");
+  if (errorMetadatos) return fallo("No pudimos cargar los metadatos editoriales.", 503);
+  const porId = new Map((metadatos ?? []).map((producto) => [producto.id, producto]));
+  data.productos = data.productos.map((producto: { id: string }) => ({ ...producto, ...(porId.get(producto.id) ?? {
+    tipo: "producto", autor: "", publico_recomendado: "", paginas_muestra: [], formato: "", amazon_url: "", venta_directa: false,
+  }) }));
   return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store" } });
 }
 
@@ -36,6 +45,10 @@ export async function POST(request: Request) {
         if (!p || (p.id !== null && !uuid(p.id)) || !texto(p.nombre,120) || !texto(p.categoriaNombre,80)
           || typeof p.categoria !== "string" || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(p.categoria)
           || typeof p.descripcion !== "string" || p.descripcion.length > 3000 || !ESTADOS.includes(p.estado)
+          || !["producto","libro"].includes(p.tipo) || typeof p.autor !== "string" || p.autor.length > 240
+          || typeof p.publico_recomendado !== "string" || p.publico_recomendado.length > 240
+          || !paginasMuestra(p.paginas_muestra) || typeof p.formato !== "string" || p.formato.length > 80
+          || !urlExterna(p.amazon_url) || typeof p.venta_directa !== "boolean"
           || !Array.isArray(p.variantes) || p.variantes.length < 1 || p.variantes.length > 30) return fallo("Revisa los datos del producto.");
         for (const v of p.variantes) {
           if (!v || (v.sku !== null && (typeof v.sku !== "string" || !PATRON_SKU.test(v.sku)))
@@ -45,6 +58,11 @@ export async function POST(request: Request) {
         }
         const { data, error } = await supabase.rpc("guardar_producto_v4", { p_id: p.id, p_datos: p });
         if (error) return fallo("No pudimos guardar el producto.", 409);
+        const { error: errorEditorial } = await supabase.from("productos_tienda").update({
+          tipo:p.tipo, autor:p.autor.trim(), publico_recomendado:p.publico_recomendado.trim(), paginas_muestra:p.paginas_muestra,
+          formato:p.formato.trim(), amazon_url:p.amazon_url.trim(), venta_directa:p.venta_directa,
+        }).eq("id",data);
+        if (errorEditorial) return fallo("El producto se guardó, pero no pudimos guardar sus datos editoriales.", 409);
         return NextResponse.json({ id: data });
       }
       case "inventario": {

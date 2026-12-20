@@ -144,3 +144,22 @@ Meta Pixel queda preparado mediante NEXT_PUBLIC_META_PIXEL_ID y permanece inacti
 2. Aplicar la migración nueva en la base aislada de Supabase y comprobar permisos del bucket privado.
 3. Configurar una vista privada HTTPS con PRUEBAS_PRIVADAS=1 y una contraseña nueva, sin credenciales de producción.
 4. Validar Mercado Pago en entorno de prueba y confirmar la modalidad de despacho de varias unidades.
+
+## Estado real de cierre - 2026-12-20
+
+La rama de trabajo es `navidad-2026`. Este checkout no contiene archivos `.env` ni tiene configuradas las variables de Supabase, Mercado Pago o `PRUEBAS_PRIVADAS`; tampoco tiene Supabase CLI enlazada. Por lo tanto, no se aplicaron migraciones a una instancia remota durante esta etapa y no se modifico produccion.
+
+La validacion local registrada en `.git/navidad-2026-validacion/` aprobo TypeScript, lint, build, flujo movil simulado, catalogo, reservas, inventario, ventas externas, concurrencia de stock, conciliacion, firmas e idempotencia del webhook usando dobles locales. Esa evidencia no sustituye una prueba contra Supabase Storage y Mercado Pago sandbox.
+
+Se incorporo la estructura editorial de libros en `supabase/migrations/20261210000100_catalogo_libros.sql`, junto con los campos de administracion y la ruta `/libros`. Los libros con enlace Amazon no se agregan al carrito. La venta directa editorial permanece pendiente: no habilitarla hasta definir y probar despacho fisico, entrega digital y pedidos mixtos.
+
+Pendientes de lanzamiento:
+
+1. Crear o confirmar una instancia Supabase aislada, aplicar en orden los scripts base y las migraciones, y comprobar el bucket privado `catalogo-tienda-v4`.
+2. Configurar un Preview privado con `PRUEBAS_PRIVADAS=1` y una contrasena nueva. Las rutas `/propuestas/*` y `/revision-fotos` no deben quedar publicas sin esa proteccion.
+3. Probar desde un telefono real la carga de productos, libros, portadas, muestras y fotografias.
+4. Probar Mercado Pago sandbox, webhook, pagos rechazados/cancelados, liberacion de reservas y falta de stock.
+5. Definir los estados editoriales privado, proximo lanzamiento y disponible, y las condiciones de entrega de libros.
+6. Confirmar stock y fotografias reales de columpios antes de activar ventas.
+
+No se deben subir claves, archivos `.env`, contrasenas, credenciales de servicio ni datos de prueba. Antes de publicar, crear un respaldo etiquetado de esta rama y conservar un procedimiento de reversión al commit anterior.

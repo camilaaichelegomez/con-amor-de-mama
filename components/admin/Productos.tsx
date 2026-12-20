@@ -14,6 +14,13 @@ function Editor({ producto, categorias, ejecutar, seleccionar }: {
 }) {
   const [nombre,setNombre] = useState(producto?.nombre ?? "");
   const [descripcion,setDescripcion] = useState(producto?.descripcion ?? "");
+  const [tipo,setTipo] = useState<Producto["tipo"]>(producto?.tipo ?? "producto");
+  const [autor,setAutor] = useState(producto?.autor ?? "");
+  const [publico,setPublico] = useState(producto?.publico_recomendado ?? "");
+  const [paginas,setPaginas] = useState((producto?.paginas_muestra ?? []).join("\n"));
+  const [formato,setFormato] = useState(producto?.formato ?? "");
+  const [amazon,setAmazon] = useState(producto?.amazon_url ?? "");
+  const [ventaDirecta,setVentaDirecta] = useState(producto?.venta_directa ?? false);
   const [categoria,setCategoria] = useState(producto?.categoria ?? categorias[0]?.slug ?? "");
   const [categoriaNueva,setCategoriaNueva] = useState("");
   const [estado,setEstado] = useState<Producto["estado"]>(producto?.estado ?? "borrador");
@@ -36,7 +43,9 @@ function Editor({ producto, categorias, ejecutar, seleccionar }: {
       .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) : categoria;
     setOcupado(true);
     const resultado = await ejecutar({accion:"producto",producto:{
-      id:producto?.id ?? null,nombre:nombre.trim(),descripcion,categoria:slug,categoriaNombre,estado:estadoGuardado,
+      id:producto?.id ?? null,nombre:nombre.trim(),descripcion,tipo,autor:autor.trim(),publico_recomendado:publico.trim(),
+      paginas_muestra:paginas.split("\n").map((pagina)=>pagina.trim()).filter(Boolean),formato:formato.trim(),amazon_url:amazon.trim(),venta_directa:ventaDirecta,
+      categoria:slug,categoriaNombre,estado:estadoGuardado,
       variantes:variantes.map((v) => ({...v,precio:Number(v.precio),promocion:v.promocion ? Number(v.promocion) : null})),
     }},publicar ? "Producto publicado." : producto ? "Producto guardado." : "Borrador guardado.");
     setOcupado(false);
@@ -59,6 +68,14 @@ function Editor({ producto, categorias, ejecutar, seleccionar }: {
           </select></label>}
         </div>
         {categoria==="nueva" && <label className="grid gap-1 font-semibold">Nombre de la categoría<input className={campo} required maxLength={70} value={categoriaNueva} onChange={(e)=>setCategoriaNueva(e.target.value)}/></label>}
+        <label className="grid gap-1 font-semibold">Tipo de contenido<select aria-label="Tipo de contenido" className={campo} value={tipo} onChange={(e)=>setTipo(e.target.value as Producto["tipo"])}><option value="producto">Producto infantil</option><option value="libro">Libro o cuento</option></select></label>
+        {tipo === "libro" && <fieldset className="grid gap-3 rounded-xl border border-pink-light bg-pink-light/30 p-3"><legend className="px-1 font-display text-xl font-semibold">Ficha editorial</legend>
+          <label className="grid gap-1 font-semibold">Autoría<input className={campo} maxLength={240} value={autor} onChange={(e)=>setAutor(e.target.value)} placeholder="Autora, autor o colectivo" /></label>
+          <label className="grid gap-1 font-semibold">Público recomendado<input className={campo} maxLength={240} value={publico} onChange={(e)=>setPublico(e.target.value)} placeholder="Ej. Primera infancia, 3 a 6 años" /></label>
+          <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1 font-semibold">Formato<input className={campo} maxLength={80} value={formato} onChange={(e)=>setFormato(e.target.value)} placeholder="Físico, digital o ambos" /></label><label className="grid gap-1 font-semibold">Enlace Amazon<input className={campo} type="url" maxLength={1000} value={amazon} onChange={(e)=>setAmazon(e.target.value)} placeholder="https://www.amazon..." /></label></div>
+          <label className="grid gap-1 font-semibold">Páginas de muestra<span className="text-sm font-normal text-muted">Una URL o ruta por línea. Déjalo vacío si aún no hay muestras.</span><textarea className={campo} rows={3} value={paginas} onChange={(e)=>setPaginas(e.target.value)} /></label>
+          <label className="inline-flex min-h-11 items-center gap-2 font-semibold"><input type="checkbox" checked={ventaDirecta} onChange={(e)=>setVentaDirecta(e.target.checked)} /> Permitir venta directa cuando esté configurada</label>
+        </fieldset>}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-xl font-semibold">Variantes y precios</h3>
           <button type="button" className={boton} disabled={variantes.length>=30}

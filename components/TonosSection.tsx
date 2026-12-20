@@ -89,7 +89,7 @@ export default function TonosSection({ productos }: { productos: readonly Produc
       <p className="mt-3 max-w-lg text-foreground/75">{textoDespacho(catalogo?.despacho)}</p>
       {catalogo && !catalogo.productos.length && <p className="mt-4 text-muted">La tienda aún no tiene productos publicados.</p>}
       <div className="mt-8 grid gap-4 min-[390px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-        {catalogo ? catalogo.productos.map((producto) => (
+        {catalogo ? catalogo.productos.filter((producto) => producto.categoria === "columpios").map((producto) => (
           <TonoCard key={producto.sku} producto={producto} estado={producto.estado} regular={producto.regular} />
         )) : productos.map((producto) => <TonoCard key={producto.sku} producto={producto} />)}
       </div>

@@ -11,9 +11,16 @@ export interface Variante {
 }
 export interface Producto {
   id: string;
+  tipo: "producto" | "libro";
   categoria: string;
   nombre: string;
   descripcion: string;
+  autor: string;
+  publico_recomendado: string;
+  paginas_muestra: string[];
+  formato: string;
+  amazon_url: string;
+  venta_directa: boolean;
   estado: "borrador" | "activo" | "inactivo" | "archivado";
   actualizado: string;
   variantes: Variante[];

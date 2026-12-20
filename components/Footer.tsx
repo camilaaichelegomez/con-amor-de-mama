@@ -16,6 +16,9 @@ export default function Footer() {
               Columpios ergonómicos artesanales para bebés, hechos a mano en La
               Unión, sur de Chile.
             </p>
+            <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-pink-dark">
+              Una rama del universo El Floema
+            </p>
             <div className="mt-5 flex gap-5">
               <a
                 href="https://instagram.com/conamordemama_sur"
@@ -54,6 +57,11 @@ export default function Footer() {
               <li>
                 <Link href="/producto#faq" className="text-foreground/75 hover:text-pink-dark">
                   Preguntas frecuentes
+                </Link>
+              </li>
+              <li>
+                <Link href="/libros" className="text-foreground/75 hover:text-pink-dark">
+                  Libros y cuentos
                 </Link>
               </li>
             </ul>
