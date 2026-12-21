@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { HeartBubble, RainbowDivider } from "@/components/decor";
+import { HeartBubble } from "@/components/decor";
 
 export default function Footer() {
   return (
     <footer className="mt-24">
-      <RainbowDivider />
+      <div className="chapter" aria-hidden="true">✦　☾　✦</div>
       <div className="bg-surface">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
           <div className="sm:col-span-2 md:col-span-1">
@@ -50,7 +50,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/producto#tonos" className="text-foreground/75 hover:text-pink-dark">
+                <Link href="/tienda" className="text-foreground/75 hover:text-pink-dark">
                   Diseños disponibles
                 </Link>
               </li>

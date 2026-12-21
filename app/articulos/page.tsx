@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getArticulos } from "@/lib/articulos";
 import ArticulosExplorer from "@/components/ArticulosExplorer";
-import { Sparkle, Cloud } from "@/components/decor";
+import { Sparkle } from "@/components/decor";
 
 export const metadata = {
   title: "Artículos de maternidad y crianza · Con Amor de Mamá Sur",
@@ -16,8 +16,7 @@ export default function ArticulosPage() {
   return (
     <div>
       {/* ── Encabezado ── */}
-      <section className="bg-gradient-hero relative overflow-hidden">
-        <Cloud width={100} className="absolute right-[6%] top-8 text-white/60" />
+      <section className="story-banner">
         <Sparkle size={18} className="float-anim absolute left-[8%] bottom-8 text-butter" />
         <div className="relative mx-auto max-w-6xl px-5 py-16">
           <span className="badge badge-butter">

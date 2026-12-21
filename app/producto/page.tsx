@@ -1,3 +1,4 @@
+import GaleriaColumpio from "@/components/GaleriaColumpio";
 import Link from "next/link";
 import { cargarCatalogo, precioColumpios } from "@/lib/catalogo-servidor";
 import { catalogoConFotos } from "@/lib/fotos-catalogo";
@@ -38,33 +39,7 @@ export default async function ProductoPage() {
 
       {/* ── Imagen + compra ── */}
       <div className="grid gap-12 md:grid-cols-2">
-        <div>
-          <div className="sticker-card rotate-[-1deg] overflow-hidden p-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/fotos/IMG_20240724_102350_802.jpg"
-              alt="Columpio ergonómico Con Amor de Mamá Sur"
-              className="aspect-square w-full rounded-[20px] object-cover"
-            />
-          </div>
-          <div className="mt-5 grid grid-cols-4 gap-3">
-            {[
-              { src: "/fotos/IMG_20240724_102350_840.jpg", alt: "Bebé sentado en el columpio ergonómico" },
-              { src: "/fotos/IMG_20240724_102350_897.jpg", alt: "Columpio colgado visto de frente" },
-              { src: "/fotos/IMG_20240724_102350_696.jpg", alt: "Bebé meciéndose en el columpio" },
-              { src: "/fotos/IMG_20240724_102350_802.jpg", alt: "Detalle de costura del columpio" },
-            ].map((f, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={i}
-                src={f.src}
-                alt={f.alt}
-                className="aspect-square w-full rounded-md object-cover"
-              />
-            ))}
-          </div>
-        </div>
-
+        <GaleriaColumpio />
         <div>
           <span className="badge badge-butter">
             <Sparkle size={13} /> Hecho a mano en el sur de Chile
@@ -95,14 +70,15 @@ export default async function ProductoPage() {
             ))}
           </ul>
 
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+          <a href="#tonos" className="btn-primary mt-7 w-full">Elegir estampado</a>
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row">
             <a
               href="https://wa.me/56937661841?text=Hola!%20Quiero%20info%20del%20columpio%20ergon%C3%B3mico"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary flex-1"
+              className="btn-secondary flex-1"
             >
-              <MessageCircle size={18} /> Comprar por WhatsApp
+              <MessageCircle size={18} /> Consultar por WhatsApp
             </a>
             <a
               href="https://instagram.com/conamordemama_sur"

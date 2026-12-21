@@ -56,13 +56,13 @@ function TonoCard({ producto, estado, regular }: { producto: ProductoCatalogo; e
         {estado === "disponible" && (
             <button type="button" onClick={agregarProducto}
             disabled={enCarrito || totalItems >= MAX_UNIDADES}
-            className="btn-primary min-h-[44px] w-full !px-3 text-center disabled:opacity-60">
+            className="btn-primary min-h-[44px] w-full !px-2 !text-base text-center disabled:opacity-60">
             <ShoppingBag size={16} />
             {enCarrito ? "Ya está en tu carrito" : "Agregar al carrito"}
           </button>
         )}
         <a href={WSP + encodeURIComponent("Hola, me interesa " + producto.nombre)}
-          target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-[44px] w-full !px-3 text-center">
+          target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-[44px] w-full !px-2 !text-base text-center">
           Consultar por WhatsApp
         </a>
       </div>
@@ -83,12 +83,12 @@ export default function TonosSection({ productos }: { productos: readonly Produc
   }, []);
 
   return (
-    <section id="tonos" className="mt-24">
+    <section id="tonos" className="mt-10">
       <span className="eyebrow"><Sparkle size={13} /> Elige el tuyo</span>
-      <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">Diseños disponibles</h2>
+      <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">Elige un estampado</h2>
       <p className="mt-3 max-w-lg text-foreground/75">{textoDespacho(catalogo?.despacho)}</p>
       {catalogo && !catalogo.productos.length && <p className="mt-4 text-muted">La tienda aún no tiene productos publicados.</p>}
-      <div className="mt-8 grid gap-4 min-[390px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 ">
         {catalogo ? catalogo.productos.filter((producto) => producto.categoria === "columpios").map((producto) => (
           <TonoCard key={producto.sku} producto={producto} estado={producto.estado} regular={producto.regular} />
         )) : productos.map((producto) => <TonoCard key={producto.sku} producto={producto} />)}
