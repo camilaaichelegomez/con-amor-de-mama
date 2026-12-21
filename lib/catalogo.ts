@@ -19,7 +19,9 @@ function columpio(sku: string, nombre: string, fotos: readonly string[] = []): P
   };
 }
 
-export const CATALOGO: readonly ProductoCatalogo[] = disenos.map(({ sku, nombre }) => columpio(sku, nombre));
+export const CATALOGO: readonly ProductoCatalogo[] = disenos.map(
+  ({ sku, nombre, fotos }) => columpio(sku, nombre, fotos)
+);
 
 export function productoPorSku(sku: string) {
   return CATALOGO.find((producto) => producto.sku === sku);

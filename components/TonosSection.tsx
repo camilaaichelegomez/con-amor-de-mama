@@ -38,7 +38,7 @@ function TonoCard({ producto, estado, regular }: { producto: ProductoCatalogo; e
           {producto.fotos.length > 1 && (
             <button type="button" onClick={() => setFotoActiva((i) => (i + 1) % producto.fotos.length)}
               className="min-h-[44px] w-full px-4 text-sm font-bold text-pink-dark">
-              Ver otra foto
+              Ver otra foto ({fotoActiva + 1} de {producto.fotos.length})
             </button>
           )}
         </div>

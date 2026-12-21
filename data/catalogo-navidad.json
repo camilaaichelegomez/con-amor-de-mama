@@ -33,5 +33,45 @@
       "/catalogo/unicornios-pastel/detalle.jpg",
       "/catalogo/unicornios-pastel/detalle-2.jpg"
     ]
+  },
+  {
+    "sku": "estrellas-rosa-gris",
+    "nombre": "Estrellas rosa y gris",
+    "fotos": [
+      "/catalogo/estrellas-rosa-gris/principal.webp",
+      "/catalogo/estrellas-rosa-gris/detalle.webp",
+      "/catalogo/estrellas-rosa-gris/interior.webp",
+      "/catalogo/estrellas-rosa-gris/exterior.webp"
+    ]
+  },
+  {
+    "sku": "estrellas-grises",
+    "nombre": "Estrellas grises",
+    "fotos": [
+      "/catalogo/estrellas-grises/principal.webp",
+      "/catalogo/estrellas-grises/detalle.webp",
+      "/catalogo/estrellas-grises/interior.webp",
+      "/catalogo/estrellas-grises/exterior.webp"
+    ]
+  },
+  {
+    "sku": "dinosaurios-azul-marino",
+    "nombre": "Dinosaurios azul marino",
+    "fotos": [
+      "/catalogo/dinosaurios-azul-marino/principal.webp",
+      "/catalogo/dinosaurios-azul-marino/detalle.webp",
+      "/catalogo/dinosaurios-azul-marino/interior.webp",
+      "/catalogo/dinosaurios-azul-marino/exterior.webp"
+    ]
+  },
+  {
+    "sku": "animalitos-beige",
+    "nombre": "Animalitos beige",
+    "fotos": [
+      "/catalogo/animalitos-beige/principal.webp",
+      "/catalogo/animalitos-beige/detalle.webp",
+      "/catalogo/animalitos-beige/interior.webp",
+      "/catalogo/animalitos-beige/exterior.webp"
+    ]
   }
 ]
