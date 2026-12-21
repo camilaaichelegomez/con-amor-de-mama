@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, MoonStar } from "lucide-react";
@@ -16,7 +18,7 @@ const LINKS = [
   { href: "/asistente", label: "Asistente" },
 ];
 
-export default function Navbar() {
+function AdminNavbar() {
   const [open, setOpen] = useState(false);
 
   return (
@@ -70,7 +72,10 @@ export default function Navbar() {
       {open && (
         <div className="bg-gradient-hero absolute left-0 right-0 top-full z-40 h-[calc(100dvh-74px)] lg:hidden">
           <div className="relative flex h-full flex-col items-center justify-start gap-5 px-8 py-6 overflow-auto">
-            <Sparkle size={22} className="absolute left-10 top-16 text-butter" />
+            <Sparkle
+              size={22}
+              className="absolute left-10 top-16 text-butter"
+            />
             <Sparkle size={16} className="absolute right-12 top-32 text-pink" />
             {LINKS.map((l) => (
               <Link
@@ -92,6 +97,69 @@ export default function Navbar() {
           </div>
         </div>
       )}
+    </header>
+  );
+}
+
+export default function Navbar() {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  if (path.startsWith("/admin")) return <AdminNavbar />;
+  return (
+    <header
+      className="mast"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
+    >
+      <nav className="head frame" aria-label="Principal">
+        <button
+          className="menu"
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={open}
+          aria-controls="destinos"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <Link className="brand" href="/" onClick={close}>
+          <Image
+            unoptimized
+            src="/identidad/pajarito.webp"
+            width={52}
+            height={52}
+            alt=""
+          />
+          <span>
+            Con Amor
+            <br />
+            de Mamá
+          </span>
+        </Link>
+        <div className={open ? "links expanded" : "links"} id="destinos">
+          {LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={close}
+              aria-current={path === l.href ? "page" : undefined}
+            >
+              {l.label}
+            </Link>
+          ))}
+          <Link href="/tienda#tonos" onClick={close} className="buy">
+            Comprar
+          </Link>
+        </div>
+        <div className="cart">
+          <CartButton onClick={close} />
+          <Link href="/carrito" onClick={close}>
+            Carrito
+          </Link>
+        </div>
+      </nav>
+      <div className="stripe" />
     </header>
   );
 }

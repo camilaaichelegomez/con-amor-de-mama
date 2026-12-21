@@ -1,106 +1,140 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { cargarCatalogo, precioColumpios } from "@/lib/catalogo-servidor";
-import { DESPACHO_NACIONAL, formatoCLP, PRECIO_COLUMPIO } from "@/lib/producto";
-import { getArticulos } from "@/lib/articulos";
+import Image from "next/image";
 import { ArrowRight, Camera, Heart } from "lucide-react";
+import { cargarCatalogo } from "@/lib/catalogo-servidor";
+import { catalogoConFotos } from "@/lib/fotos-catalogo";
+import { formatoCLP, textoDespacho } from "@/lib/producto";
+import { getArticulos } from "@/lib/articulos";
 
 export const dynamic = "force-dynamic";
 
+function Star() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 22 26">
+      <path
+        fill="currentColor"
+        d="M11 0C10 9 8 12 0 13c8 1 10 3 11 13 1-10 3-12 11-13-8-1-10-4-11-13Z"
+      />
+    </svg>
+  );
+}
+
 export default async function Home() {
   const catalogo = await cargarCatalogo();
-  const precio = precioColumpios(catalogo, PRECIO_COLUMPIO);
+  const destacados = new Set(catalogo?.productosDestacados);
+  const productos = (catalogo?.productos ?? catalogoConFotos()).filter(
+    (p) => p.categoria === "columpios",
+  );
+  const seleccion = [
+    ...productos.filter((p) => destacados.has(p.sku)),
+    ...productos.filter((p) => !destacados.has(p.sku)),
+  ].slice(0, 3);
   const articulos = getArticulos().slice(0, 3);
   const promo = catalogo?.promocionActiva && catalogo.mensajePromocional;
   return (
-    <div className="cadm-redesign">
-      {promo && (
-        <div className="bg-[#e9deea] px-5 py-2.5 text-center text-sm font-bold text-[#532e50]">
-          {promo}
-        </div>
-      )}
+    <div className="atelier">
+      {promo && <div className="promotion">{promo}</div>}
       <section className="hero">
-        <div className="wrap hero-grid">
-          <div>
-            <p className="eyeline">Maternidad real · Artesanía del sur</p>
-            <h1>
-              Pequeñas <em>aventuras</em>
-              <br />
-              en familia.
-            </h1>
-            <p className="lead">
-              Columpios hechos a mano y cuentos para leer en familia. Para las
-              mamás que hacen magia con una mano y recalientan el café con la
-              otra.
-            </p>
-            <div className="actions">
-              <Link href="/tienda" className="cta">
-                Ver tienda <ArrowRight size={17} />
-              </Link>
-              <a href="/libros" className="cta secondary">
-                Libros y cuentos
-              </a>
+        <div className="stage">
+          <div className="words">
+            <div className="tag">
+              <Star />
+              Hechos a mano en La Unión
+              <Star />
             </div>
+            <h1>
+              Columpios
+              <br />
+              que <em>abrazan</em>
+            </h1>
+            <p>Los coso y acolcho uno a uno en mi taller del sur de Chile.</p>
+            <Link className="primary" href="/tienda">
+              Ver columpios <ArrowRight />
+            </Link>
+          </div>
+          <div className="art">
+            <Image
+              preload
+              unoptimized
+              src="/identidad/taller-de-luna.webp"
+              width={1536}
+              height={1024}
+              alt="La mamá cose mientras un pajarito naranja le roba el hilo."
+            />
           </div>
         </div>
       </section>
-      <div className="trust">
-        <span>Confeccionado en La Unión</span>
-        <span>
-          Despacho nacional de una unidad:{" "}
-          {formatoCLP(catalogo?.despacho ?? DESPACHO_NACIONAL)}
-        </span>
-        <span>Entrega gratis en La Unión</span>
-      </div>
-      <section id="tienda" className="section">
-        <div className="wrap">
-          <p className="eyeline">Del taller a tu casa</p>
-          <h2 className="section-heading">Pequeños tesoros hechos a mano</h2>
-          <div className="cards">
-            <article className="product">
-              <img
-                src="/catalogo/dinosaurios/principal.jpg"
-                alt="Columpio de tela estampada de dinosaurios"
-              />
-              <div className="info">
-                <p className="eyeline">Columpios</p>
-                <h3>Un abrazo para sus juegos</h3>
-                <p>Totalmente acolchados, hechos a mano.</p>
-                <strong className="block mt-3 text-[#532e50] text-lg">
-                  {formatoCLP(precio)}
-                </strong>
-                <Link className="text-link" href="/tienda">
-                  Explorar diseños <ArrowRight size={15} />
+      <section id="tienda" className="shop">
+        <div className="heading">
+          <Star />
+          <h2>Elige tu estampado</h2>
+          <Star />
+        </div>
+        <div className="gallery">
+          {seleccion.map((p) => {
+            const estado = catalogo?.productos.find(
+              (item) => item.sku === p.sku,
+            )?.estado;
+            return (
+              <article key={p.sku}>
+                <Link href={"/tienda#modelo-" + p.sku}>
+                  <div className="prod">
+                    {p.fotos[0] ? (
+                      <img src={p.fotos[0]} alt={"Columpio " + p.nombre} />
+                    ) : (
+                      "Fotografía pendiente"
+                    )}
+                  </div>
+                  <div className="info">
+                    <h3>{p.nombre}</h3>
+                    <b>{formatoCLP(p.precio)}</b>
+                  </div>
+                  {estado !== "disponible" && (
+                    <small>
+                      {estado === "agotado"
+                        ? "Agotado"
+                        : "Disponibilidad por confirmar"}
+                    </small>
+                  )}
                 </Link>
-              </div>
-            </article>
-            <article className="product">
-              <div className="sewing" aria-hidden="true" />
-              <div className="info">
-                <p className="eyeline">En preparación</p>
-                <h3>Delantales y textiles</h3>
-                <p>
-                  Nuevas creaciones del taller para compartir momentos en
-                  familia.
-                </p>
-                <a
-                  className="text-link"
-                  href="https://instagram.com/conamordemama_sur"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ver novedades <ArrowRight size={15} />
-                </a>
-              </div>
-            </article>
-          </div>
+              </article>
+            );
+          })}
+        </div>
+        {!seleccion.length && <p>Aún no hay columpios publicados.</p>}
+        <Link className="all" href="/tienda">
+          Ver todos los diseños <ArrowRight />
+        </Link>
+        <p className="mt-5 text-sm">{textoDespacho(catalogo?.despacho)}</p>
+      </section>
+      <section className="book" id="cuentos">
+        <Image
+          unoptimized
+          width={1152}
+          height={768}
+          src="/identidad/hora-del-cuento.webp"
+          alt="Mamá y su hijo leen mientras el pajarito duerme sobre el libro."
+        />
+        <div>
+          <span className="tag">
+            <Star />
+            Libros y cuentos
+          </span>
+          <h2>
+            ¿Uno más <em>y a dormir?</em>
+          </h2>
+          <p>Mi ayudante no alcanzó a terminar la primera página.</p>
+          <Link href="/libros" className="primary">
+            Ver libros <ArrowRight />
+          </Link>
         </div>
       </section>
       <section id="taller" className="section workshop">
         <div className="wrap split">
           <img
             src="/fotos/IMG_20240724_102350_802.jpg"
-            alt="Detalle de la confección de un columpio de Con Amor de Mamá"
+            alt="Bebé en un columpio del taller"
           />
           <div>
             <p className="eyeline">Nuestro taller</p>
@@ -113,6 +147,17 @@ export default async function Home() {
             <Link className="text-link" href="/producto">
               Conocer el columpio <ArrowRight size={15} />
             </Link>
+            <h3 className="mt-6 text-2xl">
+              Delantales y textiles en preparación
+            </h3>
+            <a
+              className="text-link"
+              href="https://instagram.com/conamordemama_sur"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver novedades <ArrowRight size={15} />
+            </a>
           </div>
         </div>
       </section>

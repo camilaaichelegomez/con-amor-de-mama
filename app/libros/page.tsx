@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BookOpen, Sparkle } from "lucide-react";
 import { cargarLibros } from "@/lib/libros";
 import { formatoCLP } from "@/lib/producto";
@@ -120,6 +121,13 @@ export default async function LibrosPage() {
             un mismo universo de naturaleza, conocimiento y cuidado.
           </p>
         </div>
+        <Image
+          unoptimized
+          src="/identidad/hora-del-cuento.webp"
+          width={1152}
+          height={768}
+          alt="Mamá e hijo comparten un cuento con su pajarito."
+        />
       </section>
       <div className="mx-auto max-w-6xl px-5 py-10">
         {grupo(

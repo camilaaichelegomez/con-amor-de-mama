@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
+import { Trash2, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { productoPorSku, type ProductoCatalogo } from "@/lib/catalogo";
 import { MAX_UNIDADES, type Cotizacion } from "@/lib/compra";
@@ -67,7 +68,7 @@ export default function CarritoPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">
-        <div className="sticker-card mx-auto grid h-20 w-20 place-items-center bg-surface"><ShoppingBag size={34} /></div>
+        <Image unoptimized className="mx-auto" src="/identidad/pajarito.webp" alt="" width={104} height={104} />
         <h1 className="mt-6 font-display text-3xl font-semibold">Tu carrito está vacío</h1>
         <Link href="/producto#tonos" className="btn-primary mt-7">Ver diseños</Link>
       </div>

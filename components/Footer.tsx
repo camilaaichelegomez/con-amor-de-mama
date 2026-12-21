@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { HeartBubble } from "@/components/decor";
 
@@ -9,7 +10,7 @@ export default function Footer() {
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
           <div className="sm:col-span-2 md:col-span-1">
             <p className="flex items-center gap-2 font-display text-lg font-semibold">
-              <HeartBubble size={22} className="text-pink" />
+              <Image className="seal" unoptimized src="/identidad/pajarito.webp" alt="" width={42} height={42}/><HeartBubble size={22} className="text-pink" />
               Con Amor de Mamá Sur
             </p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">

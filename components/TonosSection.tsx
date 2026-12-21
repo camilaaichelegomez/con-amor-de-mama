@@ -28,7 +28,7 @@ function TonoCard({ producto, estado, regular }: { producto: ProductoCatalogo; e
   }
 
   return (
-    <article className="sticker-card min-w-0 overflow-hidden">
+    <article id={"modelo-"+producto.sku} className="sticker-card min-w-0 overflow-hidden">
       {foto ? (
         <div className="bg-background">
           {/* La foto proporcionada se muestra completa y con su proporción original. */}
@@ -87,7 +87,7 @@ export default function TonosSection({ productos }: { productos: readonly Produc
       <span className="eyebrow"><Sparkle size={13} /> Elige el tuyo</span>
       <h2 className="mt-4 font-display text-3xl font-semibold md:text-4xl">Elige un estampado</h2>
       <p className="mt-3 max-w-lg text-foreground/75">{textoDespacho(catalogo?.despacho)}</p>
-      {catalogo && !catalogo.productos.length && <p className="mt-4 text-muted">La tienda aún no tiene productos publicados.</p>}
+      {catalogo && !catalogo.productos.some(p=>p.categoria==="columpios") && <p className="mt-4 text-muted">La tienda aún no tiene productos publicados.</p>}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 ">
         {catalogo ? catalogo.productos.filter((producto) => producto.categoria === "columpios").map((producto) => (
           <TonoCard key={producto.sku} producto={producto} estado={producto.estado} regular={producto.regular} />

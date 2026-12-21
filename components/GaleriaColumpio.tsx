@@ -23,7 +23,7 @@ export default function GaleriaColumpio() {
           height={720}
           src={ruta(fotos[activa][0])}
           alt={fotos[activa][1]}
-          className="aspect-square w-full rounded-xl object-cover"
+          className="aspect-square w-full rounded-xl object-contain"
         />
       </div>
       <div className="mt-4 grid grid-cols-4 gap-3">
@@ -42,7 +42,7 @@ export default function GaleriaColumpio() {
               height={135}
               src={ruta(id)}
               alt=""
-              className="aspect-square w-full rounded-md object-cover"
+              className="aspect-square w-full rounded-md object-contain"
             />
           </button>
         ))}
