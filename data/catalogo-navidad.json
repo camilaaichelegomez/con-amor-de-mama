@@ -1,40 +1,5 @@
 [
   {
-    "sku": "dinosaurios",
-    "nombre": "Dinosaurios",
-    "fotos": [
-      "/catalogo/dinosaurios/principal.jpg",
-      "/catalogo/dinosaurios/detalle.jpg",
-      "/catalogo/dinosaurios/detalle-2.jpg"
-    ]
-  },
-  {
-    "sku": "fauna-chilena",
-    "nombre": "Fauna chilena",
-    "fotos": [
-      "/catalogo/fauna-chilena/principal.jpg"
-    ]
-  },
-  {
-    "sku": "fauna-marina",
-    "nombre": "Fauna marina",
-    "fotos": [
-      "/catalogo/fauna-marina/principal.jpg",
-      "/catalogo/fauna-marina/detalle.jpg",
-      "/catalogo/fauna-marina/detalle-2.jpg",
-      "/catalogo/fauna-marina/detalle-3.jpg"
-    ]
-  },
-  {
-    "sku": "unicornios-pastel",
-    "nombre": "Unicornios pastel",
-    "fotos": [
-      "/catalogo/unicornios-pastel/principal.jpg",
-      "/catalogo/unicornios-pastel/detalle.jpg",
-      "/catalogo/unicornios-pastel/detalle-2.jpg"
-    ]
-  },
-  {
     "sku": "estrellas-rosa-gris",
     "nombre": "Estrellas rosa y gris",
     "fotos": [
@@ -73,5 +38,152 @@
       "/catalogo/animalitos-beige/interior.webp",
       "/catalogo/animalitos-beige/exterior.webp"
     ]
+  },
+  {
+    "sku": "elefantes-mezclilla",
+    "nombre": "Elefantes Mezclilla",
+    "fotos": [
+      "/tonos/elefantesmezclilla.jpg",
+      "/tonos/elefantesmezclilla2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "elefantes-rosa",
+    "nombre": "Elefantes Rosa",
+    "fotos": [
+      "/tonos/elefantesrosado.jpg",
+      "/tonos/elefantesrosado2.jpg"
+    ],
+    "precio": 36990
+  },
+  {
+    "sku": "elefantes-verde",
+    "nombre": "Elefantes Verde",
+    "fotos": [
+      "/tonos/elfantesverde.jpg",
+      "/tonos/elefantesverde2.jpg"
+    ],
+    "precio": 36990
+  },
+  {
+    "sku": "estrellas-cafe",
+    "nombre": "Estrellas Café",
+    "fotos": [
+      "/tonos/estrellascafe.jpg",
+      "/tonos/estrellascafe2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "estrellas-turquesa",
+    "nombre": "Estrellas Turquesa",
+    "fotos": [
+      "/tonos/estrellasturquesa.jpg",
+      "/tonos/estrellasturquesa2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "nubes-gris",
+    "nombre": "Nubes Gris",
+    "fotos": [
+      "/tonos/nubes.jpg",
+      "/tonos/nubes2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "nubes-rosa",
+    "nombre": "Nubes Rosa",
+    "fotos": [
+      "/tonos/nubesrosada.jpg",
+      "/tonos/nubesrosada2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "perritos-azul",
+    "nombre": "Perritos Azul",
+    "fotos": [
+      "/tonos/perritosazul.jpg",
+      "/tonos/perritosazul2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "perritos-mezclilla",
+    "nombre": "Perritos Mezclilla",
+    "fotos": [
+      "/tonos/perritosmezclilla.jpg",
+      "/tonos/perritosmezclilla2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "sandia",
+    "nombre": "Sandía",
+    "fotos": [
+      "/tonos/sandia.jpg",
+      "/tonos/sandia2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "unicornio-rosa",
+    "nombre": "Unicornio Rosa",
+    "fotos": [
+      "/tonos/unicorniorosado.jpg",
+      "/tonos/unicorniorosado2.jpg"
+    ],
+    "precio": 36990
+  },
+  {
+    "sku": "unicornio-verde",
+    "nombre": "Unicornio Verde",
+    "fotos": [
+      "/tonos/unicornioverde.jpg",
+      "/tonos/unicornioverde2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "dinosaurios",
+    "nombre": "Dinosaurios",
+    "fotos": [
+      "/catalogo/dinosaurios/principal.jpg",
+      "/catalogo/dinosaurios/detalle.jpg",
+      "/catalogo/dinosaurios/detalle-2.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "fauna-chilena",
+    "nombre": "Fauna chilena",
+    "fotos": [
+      "/catalogo/fauna-chilena/principal.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "fauna-marina",
+    "nombre": "Fauna marina",
+    "fotos": [
+      "/catalogo/fauna-marina/principal.jpg",
+      "/catalogo/fauna-marina/detalle.jpg",
+      "/catalogo/fauna-marina/detalle-2.jpg",
+      "/catalogo/fauna-marina/detalle-3.jpg"
+    ],
+    "archivado": true
+  },
+  {
+    "sku": "unicornios-pastel",
+    "nombre": "Unicornios pastel",
+    "fotos": [
+      "/catalogo/unicornios-pastel/principal.jpg",
+      "/catalogo/unicornios-pastel/detalle.jpg",
+      "/catalogo/unicornios-pastel/detalle-2.jpg"
+    ],
+    "archivado": true
   }
 ]
