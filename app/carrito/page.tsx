@@ -14,7 +14,7 @@ import { Sparkle } from "@/components/decor";
 export default function CarritoPage() {
   const { items, ajustar, quitar, vaciar, totalItems } = useCart();
   const [modalAbierto, setModalAbierto] = useState(false);
-  const [catalogo,setCatalogo] = useState<{productos:ProductoCatalogo[];despacho:number}|null>(null);
+  const [catalogo,setCatalogo] = useState<{productos:ProductoCatalogo[];despacho:number;pagoEnLinea:boolean}|null>(null);
   useEffect(()=>{
     const controller=new AbortController();
     fetch("/api/catalogo",{signal:controller.signal}).then((r)=>r.json()).then((data)=>{
@@ -24,6 +24,10 @@ export default function CarritoPage() {
   },[]);
   const productos=items.map((item)=>({item,producto:catalogo ? catalogo.productos.find((p)=>p.sku===item.sku) : productoPorSku(item.sku)}));
   const subtotal=productos.every(({producto})=>producto) ? productos.reduce((s,{item,producto})=>s+(producto?.precio ?? 0)*item.cantidad,0) : null;
+  const consulta = [
+    "Hola, ¿me confirmas disponibilidad y despacho de estos columpios?",
+    ...productos.map(({item, producto}) => item.cantidad + " × " + (producto?.nombre ?? item.sku)),
+  ].join("\n");
   const intento = useRef<{ datos: string; referencia: string } | null>(null);
 
   async function cotizar(comuna: string): Promise<Cotizacion> {
@@ -109,10 +113,20 @@ export default function CarritoPage() {
         <span className="font-semibold">Subtotal</span>
         <span className="font-display text-xl font-semibold text-pink-dark">{subtotal===null ? "Por confirmar" : formatoCLP(subtotal)}</span>
       </div>
+      {catalogo?.pagoEnLinea && subtotal !== null ? <>
       <p className="mt-3 text-sm font-semibold text-muted">{textoDespacho(catalogo?.despacho)} Calcula el total con tu comuna.</p>
       <button type="button" onClick={() => setModalAbierto(true)} className="btn-primary mt-5 min-h-[44px] w-full">
         Datos de envío <ArrowRight size={18} />
       </button>
+      </> : subtotal !== null ? (
+        <div className="mt-5">
+          <p className="text-sm">Confirma la disponibilidad, el despacho y la forma de pago por WhatsApp. Agregar al carrito no reserva unidades.</p>
+          <a className="btn-primary mt-4 w-full" target="_blank" rel="noopener noreferrer"
+            href={"https://wa.me/56937661841?text=" + encodeURIComponent(consulta)}>
+            Consultar carrito por WhatsApp <ArrowRight size={18} />
+          </a>
+        </div>
+      ) : <p role="alert">Quita los productos que ya no están disponibles para continuar.</p>}
       <button type="button" onClick={vaciar} className="mt-2 min-h-[44px] px-1 text-sm font-semibold text-muted">Vaciar carrito</button>
       {modalAbierto && <ModalDatosEnvio despacho={catalogo?.despacho} onCancelar={() => setModalAbierto(false)} onCotizar={cotizar} onPagar={pagar} />}
     </div>

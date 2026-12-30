@@ -53,7 +53,7 @@ function TonoCard({ producto, estado, regular }: { producto: ProductoCatalogo; e
         {producto.descripcion && <p className="text-sm text-foreground/80">{producto.descripcion}</p>}
         {!estado && <p className="text-sm font-semibold text-muted">Disponibilidad por confirmar</p>}
         {estado === "agotado" && <p className="text-sm font-semibold text-muted">Agotado</p>}
-        {estado === "disponible" && (
+        {estado !== "agotado" && (
             <button type="button" onClick={agregarProducto}
             disabled={enCarrito || totalItems >= MAX_UNIDADES}
             className="btn-primary min-h-[44px] w-full !px-2 !text-base text-center disabled:opacity-60">
