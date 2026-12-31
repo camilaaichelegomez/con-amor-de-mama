@@ -124,9 +124,9 @@ export default async function Home() {
           <h2>
             ¿Uno más <em>y a dormir?</em>
           </h2>
-          <p>Mi ayudante no alcanzó a terminar la primera página.</p>
-          <Link href="/libros" className="primary">
-            Ver libros <ArrowRight />
+          <p>Tres libros para colorear y siete cuentos botánicos para leer en familia.</p>
+          <Link href="/libros#descargas" className="primary">
+            Descargar libros gratis <ArrowRight />
           </Link>
         </div>
       </section>

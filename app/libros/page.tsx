@@ -1,3 +1,4 @@
+import Descargas from "./Descargas";
 import Image from "next/image";
 import { BookOpen, Sparkle } from "lucide-react";
 import { cargarLibros } from "@/lib/libros";
@@ -114,11 +115,10 @@ export default async function LibrosPage() {
             <BookOpen size={13} /> Una rama del universo El Floema
           </span>
           <h1 className="mt-5 max-w-3xl font-display text-4xl font-semibold leading-[1.1] md:text-[3.5rem]">
-            Libros para abrir puertas a la imaginación
+            Libros para colorear y cuentos gratis
           </h1>
           <p className="mt-4 max-w-2xl text-lg font-semibold text-foreground/80">
-            Con Amor de Mamá reúne cuentos infantiles y libros de El Floema en
-            un mismo universo de naturaleza, conocimiento y cuidado.
+            Tres libros para pintar y siete cuentos ilustrados para leer juntos.
           </p>
         </div>
         <Image
@@ -130,12 +130,13 @@ export default async function LibrosPage() {
         />
       </section>
       <div className="mx-auto max-w-6xl px-5 py-10">
-        {grupo(
+        <Descargas />
+        {infantiles.length > 0 && grupo(
           "El bosque de los cuentos",
           "Historias y actividades para niñas, niños y familias.",
           infantiles,
         )}
-        {grupo(
+        {adultos.length > 0 && grupo(
           "La biblioteca de El Floema",
           "Botánica, formulación, grimorios y ciencia para público adulto.",
           adultos,
